@@ -18,8 +18,8 @@ For build tasks, "Done" means the code has run and produced its output. Screensh
 | Status | Tasks | Estimated hours |
 |---|---|---|
 | ✅ Done | None | 0 |
-| 🟡 In progress | 1, 5 and 6 | 5 |
-| ⬜ Not started | 2–4 and 7–30 | 58.5 |
+| 🟡 In progress | 1, 5, 6 and 9–11 | 11.5 |
+| ⬜ Not started | 2–4, 7, 8 and 12–30 | 52 |
 | **Total** | **30** | **63.5** |
 
 Task 30 is spare time and has no estimated hours. Hours are totals across all four members.
@@ -69,9 +69,9 @@ Each member needs a real technical module, their own commits, one challenge with
 
 | # | Task | Completion time | Status | Notes |
 |---|---|---|---|---|
-| 9 | Draw the high-level diagram, component diagram, user-to-response pipeline and data flows | 9 Dec (3 h) | ⬜ | Label and annotate every diagram |
-| 10 | Select the model and framework, and build the technology decision table | 9 Dec (1.5 h) | ⬜ | Explain how each built-in API or pre-trained model works, why it fits, and the trade-offs |
-| 11 | Design the dialogue state and context, state persistence and module interfaces | 9 Dec (2 h) | ⬜ | Agree on the interfaces before the four members start coding |
+| 9 | Draw the high-level diagram, component diagram, user-to-response pipeline and data flows | 9 Dec (3 h) | 🟡 | Draft in `docs/architecture.md`. Needs group review and diagram export for the report. |
+| 10 | Select the model and framework, and build the technology decision table | 9 Dec (1.5 h) | 🟡 | Draft in `docs/architecture.md`. Encoder model is provisional until checked on Prayogshala. |
+| 11 | Design the dialogue state and context, state persistence and module interfaces | 9 Dec (2 h) | 🟡 | Draft in `docs/architecture.md`. All four members to agree the interfaces. |
 
 ### D3: Working core implementation (4 marks)
 

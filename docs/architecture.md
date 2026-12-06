@@ -32,15 +32,15 @@ flowchart LR
 
 *Figure 1. High-level architecture.*
 
-| No. | Annotation |
-|---|---|
-| 1 | Shows the conversation, the role selector and a status label on each action reply |
-| 2 | Validates requests, runs the pipeline and handles unexpected errors |
-| 3 | Turns text into an intent and entities. It has no database access for writing. |
-| 4 | Decides whether to ask, clarify, decline or act |
-| 5 | The only component that changes domain records |
-| 6 | Holds animal records, history and conversation state |
-| 7 | Produces replies from structured results only |
+| No. | Annotation                                                                        |
+| --- | --------------------------------------------------------------------------------- |
+| 1   | Shows the conversation, the role selector and a status label on each action reply |
+| 2   | Validates requests, runs the pipeline and handles unexpected errors               |
+| 3   | Turns text into an intent and entities. It has no database access for writing.    |
+| 4   | Decides whether to ask, clarify, decline or act                                   |
+| 5   | The only component that changes domain records                                    |
+| 6   | Holds animal records, history and conversation state                              |
+| 7   | Produces replies from structured results only                                     |
 
 ## 3. Component diagram
 
@@ -125,15 +125,15 @@ sequenceDiagram
 
 *Figure 3. One conversational turn.*
 
-| Stage | What happens |
-|---|---|
-| Input preprocessing | Trim and normalise text, reject empty or over-long input, normalise units and animal IDs, keep the original text for the record |
-| Intent handling | Apply rules first. If no rule matches, compare the message with example sentences using the local encoder. Below the confidence threshold, return `unknown`. |
-| Entity extraction | Patterns and word lists extract animal ID, species, weight, date, test result and feeding assessment |
-| Context resolution | Fill "it" or "the owl" from the session, or ask which animal is meant |
-| Application logic | Check the role, validate values, evaluate readiness and run the action |
-| State persistence | Save records in one transaction, then save the session state |
-| Response generation | Fill a template from the dialogue outcome and show the status |
+| Stage               | What happens                                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Input preprocessing | Trim and normalise text, reject empty or over-long input, normalise units and animal IDs, keep the original text for the record                                |
+| Intent handling     | Apply rules first. If no rule matches, compare the message with example sentences using the local encoder. Below the confidence threshold, return `unknown`. |
+| Entity extraction   | Patterns and word lists extract animal ID, species, weight, date, test result and feeding assessment                                                           |
+| Context resolution  | Fill "it" or "the owl" from the session, or ask which animal is meant                                                                                          |
+| Application logic   | Check the role, validate values, evaluate readiness and run the action                                                                                         |
+| State persistence   | Save records in one transaction, then save the session state                                                                                                   |
+| Response generation | Fill a template from the dialogue outcome and show the status                                                                                                  |
 
 ## 5. Data flows
 
@@ -159,18 +159,18 @@ flowchart LR
 
 ### 6.1 Technology decision table
 
-| Area | Choice | Alternatives considered | Reason | Trade-off |
-|---|---|---|---|---|
-| Language | Python | Java, JavaScript | Required by the course and suited to NLP libraries | None significant here |
-| Service | FastAPI with Uvicorn | Flask, Streamlit | Typed request validation, generated API documentation, easy testing | The chat page has to be written separately |
-| Interface | One static HTML page | Streamlit, command line | Few dependencies and shows statuses clearly | Plain appearance |
-| Storage | SQLite | JSON files, PostgreSQL | Transactions without a database server, reproducible from a script | Limited concurrent writing |
-| Primary intent handling | Hand-written rules | Trained classifier, generative model | Predictable and testable, no training data needed | Misses unfamiliar phrasing |
-| Fallback intent handling | `sentence-transformers/all-MiniLM-L6-v2` (provisional) | Small generative model such as `Qwen/Qwen2.5-1.5B-Instruct`, hosted API | Small enough for a CPU, repeatable output, handles paraphrases | Cannot extract entities or write replies |
-| Entity extraction | Patterns and word lists | spaCy, generative extraction | The entity set is small and closed | New species need list entries |
-| Dialogue management | Custom state machine with slot filling | Rasa, LangGraph | Original code that each member can explain | Fewer built-in features |
-| Replies | Templates | Generative model | Status wording stays exact | Replies are repetitive |
-| Tests | pytest with FastAPI test client | unittest | Short tests and easy parameterisation | One more dependency |
+| Area                     | Choice                                                   | Alternatives considered                                                   | Reason                                                              | Trade-off                                  |
+| ------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------ |
+| Language                 | Python                                                   | Java, JavaScript                                                          | Required by the course and suited to NLP libraries                  | None significant here                      |
+| Service                  | FastAPI with Uvicorn                                     | Flask, Streamlit                                                          | Typed request validation, generated API documentation, easy testing | The chat page has to be written separately |
+| Interface                | One static HTML page                                     | Streamlit, command line                                                   | Few dependencies and shows statuses clearly                         | Plain appearance                           |
+| Storage                  | SQLite                                                   | JSON files, PostgreSQL                                                    | Transactions without a database server, reproducible from a script  | Limited concurrent writing                 |
+| Primary intent handling  | Hand-written rules                                       | Trained classifier, generative model                                      | Predictable and testable, no training data needed                   | Misses unfamiliar phrasing                 |
+| Fallback intent handling | `sentence-transformers/all-MiniLM-L6-v2` (provisional) | Small generative model such as `Qwen/Qwen2.5-1.5B-Instruct`, hosted API | Small enough for a CPU, repeatable output, handles paraphrases      | Cannot extract entities or write replies   |
+| Entity extraction        | Patterns and word lists                                  | spaCy, generative extraction                                              | The entity set is small and closed                                  | New species need list entries              |
+| Dialogue management      | Custom state machine with slot filling                   | Rasa, LangGraph                                                           | Original code that each member can explain                          | Fewer built-in features                    |
+| Replies                  | Templates                                                | Generative model                                                          | Status wording stays exact                                          | Replies are repetitive                     |
+| Tests                    | pytest with FastAPI test client                          | unittest                                                                  | Short tests and easy parameterisation                               | One more dependency                        |
 
 ### 6.2 How the pre-trained encoder works and why it suits this application
 
@@ -186,32 +186,32 @@ The encoder choice is provisional until the group confirms that Prayogshala can 
 
 ## 7. Intents
 
-| Intent | Required information | Allowed roles | Changes data |
-|---|---|---|---|
-| `register_intake` | species, intake date, intake weight, reason, target weight | Caretaker, veterinarian | Yes |
-| `record_observation` | animal, and a weight, test result, feeding assessment or note | Caretaker, veterinarian | Yes |
-| `check_readiness` | animal | All | No |
-| `show_history` | animal | All | No |
-| `list_animals` | none | All | No |
-| `grant_clearance`, `refuse_clearance` | animal | Veterinarian | Yes |
-| `request_release` | animal | Coordinator, veterinarian | Yes, if all checks pass |
-| `approve_release`, `reject_release` | pending recommendation | Veterinarian | Yes |
-| `confirm`, `deny`, `cancel` | an open question | All | Depends on the question |
-| `help`, `out_of_scope`, `unknown` | none | All | No |
+| Intent                                    | Required information                                          | Allowed roles             | Changes data            |
+| ----------------------------------------- | ------------------------------------------------------------- | ------------------------- | ----------------------- |
+| `register_intake`                       | species, intake date, intake weight, reason, target weight    | Caretaker, veterinarian   | Yes                     |
+| `record_observation`                    | animal, and a weight, test result, feeding assessment or note | Caretaker, veterinarian   | Yes                     |
+| `check_readiness`                       | animal                                                        | All                       | No                      |
+| `show_history`                          | animal                                                        | All                       | No                      |
+| `list_animals`                          | none                                                          | All                       | No                      |
+| `grant_clearance`, `refuse_clearance` | animal                                                        | Veterinarian              | Yes                     |
+| `request_release`                       | animal                                                        | Coordinator, veterinarian | Yes, if all checks pass |
+| `approve_release`, `reject_release`   | pending recommendation                                        | Veterinarian              | Yes                     |
+| `confirm`, `deny`, `cancel`         | an open question                                              | All                       | Depends on the question |
+| `help`, `out_of_scope`, `unknown`   | none                                                          | All                       | No                      |
 
 ## 8. Dialogue state and context design
 
 ### 8.1 Session state
 
-| Field | Purpose |
-|---|---|
-| `session_id` | Identifies the conversation |
-| `current_animal_id` | The animal that "it" refers to |
-| `pending_intent` | A request that is waiting for more information |
-| `slots` | Values already collected for that request |
-| `awaiting` | The slot, choice or confirmation that was last asked for |
-| `candidates` | Animals offered in a clarification question |
-| `failed_attempts` | Count of replies that did not answer the question |
+| Field                 | Purpose                                                  |
+| --------------------- | -------------------------------------------------------- |
+| `session_id`        | Identifies the conversation                              |
+| `current_animal_id` | The animal that "it" refers to                           |
+| `pending_intent`    | A request that is waiting for more information           |
+| `slots`             | Values already collected for that request                |
+| `awaiting`          | The slot, choice or confirmation that was last asked for |
+| `candidates`        | Animals offered in a clarification question              |
+| `failed_attempts`   | Count of replies that did not answer the question        |
 
 State is saved in SQLite as JSON after every turn, so it survives a restart.
 
@@ -383,14 +383,14 @@ class DialogueOutcome:
 
 ### 10.2 Module functions
 
-| Module | Function | Returns | Behaviour on error |
-|---|---|---|---|
-| NLU | `parse(text: str, today: date)` | `ParseResult` | Fills `errors`; falls back to rules only if the encoder fails |
-| Dialogue | `handle(parse: ParseResult, session_id: str, role: Role)` | `DialogueOutcome` | Asks or declines; does not guess |
-| Domain | `execute(command: Command, today: date)` | `list[ActionResult]` | Returns `FAILED` after rolling back |
-| Domain | `evaluate_readiness(animal_id: str, today: date)` | Result of checks C1 to C5, each with pass or fail and a reason | Raises `UnknownAnimal` |
-| Domain | `find_animals(species: str \| None, group: str \| None)` | List of animals | Raises `StorageUnavailable` |
-| Responses | `render(outcome: DialogueOutcome)` | Reply string | Uses a safe general message for an unknown code |
+| Module    | Function                                                    | Returns                                                        | Behaviour on error                                              |
+| --------- | ----------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |
+| NLU       | `parse(text: str, today: date)`                           | `ParseResult`                                                | Fills `errors`; falls back to rules only if the encoder fails |
+| Dialogue  | `handle(parse: ParseResult, session_id: str, role: Role)` | `DialogueOutcome`                                            | Asks or declines; does not guess                                |
+| Domain    | `execute(command: Command, today: date)`                  | `list[ActionResult]`                                         | Returns `FAILED` after rolling back                           |
+| Domain    | `evaluate_readiness(animal_id: str, today: date)`         | Result of checks C1 to C5, each with pass or fail and a reason | Raises `UnknownAnimal`                                        |
+| Domain    | `find_animals(species: str \| None, group: str \| None)`    | List of animals                                                | Raises `StorageUnavailable`                                   |
+| Responses | `render(outcome: DialogueOutcome)`                        | Reply string                                                   | Uses a safe general message for an unknown code                 |
 
 Passing `today` in makes date-dependent tests repeatable.
 
@@ -398,25 +398,25 @@ Read-only requests return no `ActionResult`; their data is carried in `DialogueO
 
 ### 10.3 HTTP interface
 
-| Method and path | Request | Response |
-|---|---|---|
-| `POST /chat` | `{"session_id": "...", "role": "caretaker", "message": "..."}` | `{"reply": "...", "results": [{"status": "succeeded", "code": "..."}], "current_animal_id": "BRD-0007"}` |
-| `GET /animals/{animal_id}` | none | Animal record and readiness, or 404 |
-| `GET /health` | none | Service, database and encoder availability |
+| Method and path              | Request                                                          | Response                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `POST /chat`               | `{"session_id": "...", "role": "caretaker", "message": "..."}` | `{"reply": "...", "results": [{"status": "succeeded", "code": "..."}], "current_animal_id": "BRD-0007"}` |
+| `GET /animals/{animal_id}` | none                                                             | Animal record and readiness, or 404                                                                        |
+| `GET /health`              | none                                                             | Service, database and encoder availability                                                                 |
 
 ## 11. Error handling
 
-| Failure | Handling | Scenario |
-|---|---|---|
-| Unknown animal | Say so and offer to list or register | N1 |
-| Invalid weight or date | Reject, save nothing, ask again | N2 |
-| Ambiguous animal | List the candidates and ask | N3 |
-| Treatment or medication question | Decline and direct to a veterinarian | N4 |
-| Database cannot be written | Roll back, return `FAILED`, keep the service running | N5 |
-| Setback after clearance | Save it, invalidate clearance, withdraw a pending recommendation | N6 |
-| Role not permitted | Return `FAILED` with the permitted role | UC5 |
-| Encoder unavailable | Continue with rules and report it in `/health` | Edge case |
-| Unexpected exception | Log it, return a general failure reply and never a success | Edge case |
+| Failure                          | Handling                                                         | Scenario  |
+| -------------------------------- | ---------------------------------------------------------------- | --------- |
+| Unknown animal                   | Say so and offer to list or register                             | N1        |
+| Invalid weight or date           | Reject, save nothing, ask again                                  | N2        |
+| Ambiguous animal                 | List the candidates and ask                                      | N3        |
+| Treatment or medication question | Decline and direct to a veterinarian                             | N4        |
+| Database cannot be written       | Roll back, return `FAILED`, keep the service running           | N5        |
+| Setback after clearance          | Save it, invalidate clearance, withdraw a pending recommendation | N6        |
+| Role not permitted               | Return `FAILED` with the permitted role                        | UC5       |
+| Encoder unavailable              | Continue with rules and report it in `/health`                 | Edge case |
+| Unexpected exception             | Log it, return a general failure reply and never a success       | Edge case |
 
 ## 12. Planned source layout
 
@@ -432,9 +432,9 @@ tests/
 
 ## 13. Phase II extension points
 
-| Extension | Where it attaches |
-|---|---|
-| Species-guideline retrieval with citations | New `retrieval` module called by the dialogue manager |
-| Milestone analytics | New read-only service over observations |
-| Veterinary review workflow | More recommendation states and review records |
-| Release approval tools and audit trail | New domain actions that return the same `ActionResult` |
+| Extension                                  | Where it attaches                                        |
+| ------------------------------------------ | -------------------------------------------------------- |
+| Species-guideline retrieval with citations | New `retrieval` module called by the dialogue manager  |
+| Milestone analytics                        | New read-only service over observations                  |
+| Veterinary review workflow                 | More recommendation states and review records            |
+| Release approval tools and audit trail     | New domain actions that return the same `ActionResult` |

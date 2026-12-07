@@ -1,0 +1,6 @@
+# Runtime and test dependencies. Add your own lines below; keep one package per line.
+# Versions below are those installed and tested on 7 Dec 2026 with Python 3.12 (see docs/nlu.md).
+numpy==2.5.5
+sentence-transformers==6.3.0
+torch==2.15.0
+pytest==9.2.0

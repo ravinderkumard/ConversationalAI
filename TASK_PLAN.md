@@ -18,8 +18,8 @@ For build tasks, "Done" means the code has run and produced its output. Screensh
 | Status | Tasks | Estimated hours |
 |---|---|---|
 | ✅ Done | None | 0 |
-| 🟡 In progress | 1, 5, 6 and 9–11 | 11.5 |
-| ⬜ Not started | 2–4, 7, 8 and 12–30 | 52 |
+| 🟡 In progress | 1, 5, 6, 9–11 and 13 | 15.5 |
+| ⬜ Not started | 2–4, 7, 8, 12 and 14–30 | 48 |
 | **Total** | **30** | **63.5** |
 
 Task 30 is spare time and has no estimated hours. Hours are totals across all four members.
@@ -78,7 +78,7 @@ Each member needs a real technical module, their own commits, one challenge with
 | # | Task | Completion time | Status | Notes |
 |---|---|---|---|---|
 | 12 | Create the synthetic dataset, SQLite schema and seed script | 10 Dec (2 h) | ⬜ | Member 3. No real personal data. |
-| 13 | Build input preprocessing, intent handling and entity extraction | 11 Dec (4 h) | ⬜ | Member 1 |
+| 13 | Build input preprocessing, intent handling and entity extraction | 11 Dec (4 h) | 🟡 | Member 1. Code, 93 tests and evaluation done: `docs/nlu.md`, `src/wildlife/nlu/`. 93.5% on 77 utterances (rules + encoder). Still to do: fresh test utterances from other members, run on Prayogshala, screenshots, commit. |
 | 14 | Build multi-turn state, context carry-over and clarification questions | 11 Dec (4 h) | ⬜ | Member 2. Must not ask again for information already given. |
 | 15 | Build the domain rules and tool actions | 11 Dec (4 h) | ⬜ | Member 3. Every action reports one of: succeeded, simulated, failed or pending approval. |
 | 16 | Build response generation and the running interface or API | 12 Dec (4 h) | ⬜ | Member 4. Suggested: FastAPI. |

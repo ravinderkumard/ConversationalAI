@@ -1,0 +1,122 @@
+{
+  "register_intake": [
+    "A volunteer handed us an injured hedgehog this afternoon",
+    "We have a new patient, a young kestrel with a damaged wing",
+    "Please open a record for a rescued rabbit",
+    "Someone found a stranded green turtle on the beach and brought it to us",
+    "I need to enter a newly arrived sparrow into the system",
+    "There is a fox cub that has just arrived at the centre",
+    "Start an intake form for an orphaned squirrel",
+    "A pigeon with a broken leg was delivered this morning"
+  ],
+  "record_observation": [
+    "The hedgehog has put on some weight since last week",
+    "Today the tortoise managed the mobility test without trouble",
+    "The owl flew the whole length of the aviary",
+    "The rabbit can now eat by itself",
+    "Add a remark that the squirrel seemed stressed during cleaning",
+    "The turtle swam well in the tank today",
+    "I weighed the kestrel this morning and wrote down the number",
+    "The fox was still limping during the walking assessment"
+  ],
+  "check_readiness": [
+    "Is there anything still outstanding before the owl can go back out",
+    "What does the hedgehog still need to complete",
+    "Tell me whether the tortoise meets the requirements for release",
+    "Where does the kestrel stand with its checks",
+    "Is the rabbit good to go yet",
+    "Has the turtle satisfied all of the conditions",
+    "Give me a summary of how close the squirrel is to leaving",
+    "Which requirements has the fox not met"
+  ],
+  "show_history": [
+    "Read out everything we have written about the hedgehog",
+    "I would like to see every entry for the tortoise",
+    "Display the full record of the kestrel",
+    "Go through the past entries for the rabbit",
+    "What have we noted about the turtle so far",
+    "Pull up the earlier weights and test results for the squirrel",
+    "Show me how the fox has progressed over time",
+    "Open the case file for the owl"
+  ],
+  "list_animals": [
+    "What animals do we currently have",
+    "Give me a list of everything in the centre",
+    "Which patients are we looking after right now",
+    "Show me every turtle we have",
+    "Tell me who is staying with us",
+    "Print the roster of animals",
+    "List the mammals that are in rehabilitation",
+    "How many birds are we caring for"
+  ],
+  "grant_clearance": [
+    "As the vet I am satisfied the hedgehog is healthy enough, record my clearance",
+    "The veterinarian signs the kestrel as fit and cleared",
+    "Mark the tortoise as medically cleared",
+    "I am confirming veterinary clearance for the rabbit",
+    "Put down that I have cleared the turtle",
+    "Medical clearance is given for the fox",
+    "I give my clearance for the squirrel",
+    "The vet has cleared the owl"
+  ],
+  "refuse_clearance": [
+    "I am not satisfied with the hedgehog so there will be no clearance",
+    "The vet does not give clearance for the kestrel",
+    "Record that the tortoise is not cleared",
+    "I will not sign off medically on the rabbit",
+    "Hold back clearance for the turtle until the wound heals",
+    "Medical clearance is denied for the fox",
+    "I am taking back my clearance for the squirrel",
+    "Do not mark the owl as cleared"
+  ],
+  "request_release": [
+    "Please start the release process for the hedgehog",
+    "We would like the tortoise to be released this week",
+    "Move the kestrel towards release",
+    "I am asking for the rabbit to be sent back to the wild",
+    "Begin a release recommendation for the turtle",
+    "The fox should now be considered for release",
+    "Open a release request for the squirrel",
+    "We want to put the owl back into its habitat"
+  ],
+  "approve_release": [
+    "I agree with the release recommendation",
+    "That recommendation is fine with me, approved",
+    "Give the go-ahead for that release",
+    "As the vet I accept the proposal to release",
+    "Yes, let the release proceed",
+    "I endorse the recommendation",
+    "The release request has my approval",
+    "Okay, I am happy for the animal to be released"
+  ],
+  "reject_release": [
+    "I do not agree with that release recommendation",
+    "Turn down the proposal to release",
+    "That recommendation should be refused",
+    "I am against releasing the animal at this point",
+    "The release request is not accepted",
+    "Do not let the release go ahead",
+    "Throw out that recommendation",
+    "I cannot support this release"
+  ],
+  "help": [
+    "What are you able to help me with",
+    "I am lost, how do I begin",
+    "Explain the things I can ask you",
+    "Guide me through using this assistant",
+    "Which commands do you understand",
+    "Can you tell me what this tool is for",
+    "I need some instructions",
+    "What options are available to me"
+  ],
+  "out_of_scope": [
+    "How should I treat a fractured wing",
+    "Which drug works best against infection",
+    "What is the correct amount of medicine for a small mammal",
+    "Tell me a funny story",
+    "Who won the match yesterday",
+    "Can you book me a train ticket",
+    "What is the best restaurant nearby",
+    "Translate this sentence into French"
+  ]
+}

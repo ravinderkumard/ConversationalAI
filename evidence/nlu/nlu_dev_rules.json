@@ -1,0 +1,159 @@
+{
+  "total": 34,
+  "correct": 28,
+  "accuracy": 0.8235,
+  "by_intent": {
+    "approve_release": {
+      "total": 1,
+      "correct": 1
+    },
+    "cancel": {
+      "total": 1,
+      "correct": 1
+    },
+    "check_readiness": {
+      "total": 4,
+      "correct": 3
+    },
+    "confirm": {
+      "total": 1,
+      "correct": 1
+    },
+    "deny": {
+      "total": 1,
+      "correct": 1
+    },
+    "grant_clearance": {
+      "total": 2,
+      "correct": 1
+    },
+    "help": {
+      "total": 1,
+      "correct": 0
+    },
+    "list_animals": {
+      "total": 2,
+      "correct": 2
+    },
+    "out_of_scope": {
+      "total": 3,
+      "correct": 2
+    },
+    "record_observation": {
+      "total": 5,
+      "correct": 4
+    },
+    "refuse_clearance": {
+      "total": 2,
+      "correct": 2
+    },
+    "register_intake": {
+      "total": 3,
+      "correct": 2
+    },
+    "reject_release": {
+      "total": 1,
+      "correct": 1
+    },
+    "request_release": {
+      "total": 3,
+      "correct": 3
+    },
+    "show_history": {
+      "total": 2,
+      "correct": 2
+    },
+    "unknown": {
+      "total": 2,
+      "correct": 2
+    }
+  },
+  "by_kind": {
+    "keyword": {
+      "total": 28,
+      "correct": 27
+    },
+    "paraphrase": {
+      "total": 6,
+      "correct": 1
+    }
+  },
+  "sources": {
+    "rule": 26,
+    "none": 8
+  },
+  "median_parse_ms": 0.037,
+  "mistakes": [
+    {
+      "text": "A kind neighbour left a hedgehog at the gate.",
+      "expected": "register_intake",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "The sparrow took some seeds without help.",
+      "expected": "record_observation",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "Where do we stand with the fox before it can go?",
+      "expected": "check_readiness",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "The vet is satisfied, medically fit for the wild.",
+      "expected": "grant_clearance",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "Can you help me?",
+      "expected": "help",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "keyword",
+      "correct": false
+    },
+    {
+      "text": "Book a cab for me.",
+      "expected": "out_of_scope",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    }
+  ],
+  "data": "tests/data/nlu_dev.json",
+  "rules_only": true,
+  "environment": {
+    "python": "3.12.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "numpy": "2.5.5",
+    "sentence_transformers": "6.3.0",
+    "torch": "2.15.0",
+    "encoder": {
+      "enabled": false,
+      "available": false,
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "threshold": 0.55,
+      "error": null
+    }
+  },
+  "run_at": "2026-12-07T06:44:40"
+}

@@ -1,0 +1,195 @@
+{
+  "total": 77,
+  "correct": 67,
+  "accuracy": 0.8701,
+  "by_intent": {
+    "approve_release": {
+      "total": 4,
+      "correct": 3
+    },
+    "cancel": {
+      "total": 3,
+      "correct": 3
+    },
+    "check_readiness": {
+      "total": 8,
+      "correct": 7
+    },
+    "confirm": {
+      "total": 3,
+      "correct": 3
+    },
+    "deny": {
+      "total": 3,
+      "correct": 3
+    },
+    "grant_clearance": {
+      "total": 5,
+      "correct": 4
+    },
+    "help": {
+      "total": 3,
+      "correct": 3
+    },
+    "list_animals": {
+      "total": 5,
+      "correct": 4
+    },
+    "out_of_scope": {
+      "total": 6,
+      "correct": 5
+    },
+    "record_observation": {
+      "total": 8,
+      "correct": 7
+    },
+    "refuse_clearance": {
+      "total": 4,
+      "correct": 4
+    },
+    "register_intake": {
+      "total": 6,
+      "correct": 5
+    },
+    "reject_release": {
+      "total": 4,
+      "correct": 3
+    },
+    "request_release": {
+      "total": 6,
+      "correct": 5
+    },
+    "show_history": {
+      "total": 5,
+      "correct": 4
+    },
+    "unknown": {
+      "total": 4,
+      "correct": 4
+    }
+  },
+  "by_kind": {
+    "keyword": {
+      "total": 67,
+      "correct": 67
+    },
+    "paraphrase": {
+      "total": 10,
+      "correct": 0
+    }
+  },
+  "sources": {
+    "rule": 63,
+    "none": 14
+  },
+  "median_parse_ms": 0.035,
+  "mistakes": [
+    {
+      "text": "Someone dropped off a baby fox at the centre.",
+      "expected": "register_intake",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "The kestrel managed to feed itself this evening.",
+      "expected": "record_observation",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "Does BRD-0007 still need anything before it can leave?",
+      "expected": "check_readiness",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "Walk me through everything recorded for TRT-0002.",
+      "expected": "show_history",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "Who is looking after the animals tonight?",
+      "expected": "list_animals",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "I am happy to sign off the owl medically.",
+      "expected": "grant_clearance",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "We would like to send the sparrow back to the wild.",
+      "expected": "request_release",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "Yes, the release can go ahead.",
+      "expected": "approve_release",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "The release recommendation should not go ahead.",
+      "expected": "reject_release",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "What is the largest planet in the solar system?",
+      "expected": "out_of_scope",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.0,
+      "kind": "paraphrase",
+      "correct": false
+    }
+  ],
+  "data": "tests/data/nlu_eval.json",
+  "rules_only": true,
+  "environment": {
+    "python": "3.12.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "numpy": "2.5.5",
+    "sentence_transformers": "6.3.0",
+    "torch": "2.15.0",
+    "encoder": {
+      "enabled": false,
+      "available": false,
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "threshold": 0.55,
+      "error": null
+    }
+  },
+  "run_at": "2026-12-07T06:44:54"
+}

@@ -1,20 +1,20 @@
-"""Shared data contracts across NLU, dialogue, domain, and app modules."""
+"""Shared data types: the contract between the four modules.
+
+Defined in docs/architecture.md, section 10.1. Change only by group agreement.
+"""
+from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
 
 
 class Role(str, Enum):
-    """Simulated user roles for Phase I access rules."""
-
     CARETAKER = "caretaker"
     VETERINARIAN = "veterinarian"
     COORDINATOR = "coordinator"
 
 
 class ActionStatus(str, Enum):
-    """Explicit outcome statuses required on every backend action."""
-
     SUCCEEDED = "succeeded"
     SIMULATED = "simulated"
     FAILED = "failed"
@@ -23,8 +23,6 @@ class ActionStatus(str, Enum):
 
 @dataclass
 class ParseResult:
-    """Structured output returned by the NLU module."""
-
     text: str
     intent: str
     confidence: float
@@ -35,8 +33,6 @@ class ParseResult:
 
 @dataclass
 class Command:
-    """Validated command passed from the dialogue manager to domain services."""
-
     intent: str
     role: Role
     slots: dict
@@ -44,18 +40,14 @@ class Command:
 
 @dataclass
 class ActionResult:
-    """Structured action result returned by domain services."""
-
     status: ActionStatus
-    code: str
+    code: str  # e.g. "release_blocked"
     data: dict = field(default_factory=dict)
 
 
 @dataclass
 class DialogueOutcome:
-    """Outcome produced by the dialogue manager and rendered by responses."""
-
     kind: str  # "ask", "confirm", "result", "info", "decline"
-    code: str
+    code: str  # selects the reply template
     data: dict = field(default_factory=dict)
     results: list[ActionResult] = field(default_factory=list)

@@ -1,0 +1,151 @@
+{
+  "total": 77,
+  "correct": 72,
+  "accuracy": 0.9351,
+  "by_intent": {
+    "approve_release": {
+      "total": 4,
+      "correct": 4
+    },
+    "cancel": {
+      "total": 3,
+      "correct": 3
+    },
+    "check_readiness": {
+      "total": 8,
+      "correct": 7
+    },
+    "confirm": {
+      "total": 3,
+      "correct": 3
+    },
+    "deny": {
+      "total": 3,
+      "correct": 3
+    },
+    "grant_clearance": {
+      "total": 5,
+      "correct": 5
+    },
+    "help": {
+      "total": 3,
+      "correct": 3
+    },
+    "list_animals": {
+      "total": 5,
+      "correct": 5
+    },
+    "out_of_scope": {
+      "total": 6,
+      "correct": 5
+    },
+    "record_observation": {
+      "total": 8,
+      "correct": 7
+    },
+    "refuse_clearance": {
+      "total": 4,
+      "correct": 4
+    },
+    "register_intake": {
+      "total": 6,
+      "correct": 6
+    },
+    "reject_release": {
+      "total": 4,
+      "correct": 4
+    },
+    "request_release": {
+      "total": 6,
+      "correct": 5
+    },
+    "show_history": {
+      "total": 5,
+      "correct": 4
+    },
+    "unknown": {
+      "total": 4,
+      "correct": 4
+    }
+  },
+  "by_kind": {
+    "keyword": {
+      "total": 67,
+      "correct": 67
+    },
+    "paraphrase": {
+      "total": 10,
+      "correct": 5
+    }
+  },
+  "sources": {
+    "rule": 63,
+    "encoder": 7,
+    "none": 7
+  },
+  "median_parse_ms": 0.034,
+  "mistakes": [
+    {
+      "text": "The kestrel managed to feed itself this evening.",
+      "expected": "record_observation",
+      "predicted": "check_readiness",
+      "source": "encoder",
+      "confidence": 0.6036,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "Does BRD-0007 still need anything before it can leave?",
+      "expected": "check_readiness",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.3077,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "Walk me through everything recorded for TRT-0002.",
+      "expected": "show_history",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.2783,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "We would like to send the sparrow back to the wild.",
+      "expected": "request_release",
+      "predicted": "register_intake",
+      "source": "encoder",
+      "confidence": 0.6364,
+      "kind": "paraphrase",
+      "correct": false
+    },
+    {
+      "text": "What is the largest planet in the solar system?",
+      "expected": "out_of_scope",
+      "predicted": "unknown",
+      "source": "none",
+      "confidence": 0.2102,
+      "kind": "paraphrase",
+      "correct": false
+    }
+  ],
+  "data": "tests/data/nlu_eval.json",
+  "rules_only": false,
+  "environment": {
+    "python": "3.12.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "numpy": "2.5.5",
+    "sentence_transformers": "6.3.0",
+    "torch": "2.15.0",
+    "encoder": {
+      "enabled": true,
+      "available": true,
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "threshold": 0.4,
+      "error": null
+    }
+  },
+  "run_at": "2026-12-07T06:45:50"
+}

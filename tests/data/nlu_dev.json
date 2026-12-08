@@ -1,0 +1,172 @@
+[
+ {
+  "text": "Please register an orphaned rabbit that arrived today.",
+  "intent": "register_intake",
+  "kind": "keyword"
+ },
+ {
+  "text": "We received a injured crow last night.",
+  "intent": "register_intake",
+  "kind": "keyword"
+ },
+ {
+  "text": "A kind neighbour left a hedgehog at the gate.",
+  "intent": "register_intake",
+  "kind": "paraphrase"
+ },
+ {
+  "text": "Record that BRD-0004 weighs 410 g.",
+  "intent": "record_observation",
+  "kind": "keyword"
+ },
+ {
+  "text": "MAM-0001 passed the mobility test.",
+  "intent": "record_observation",
+  "kind": "keyword"
+ },
+ {
+  "text": "TRT-0005 failed the swim test.",
+  "intent": "record_observation",
+  "kind": "keyword"
+ },
+ {
+  "text": "The squirrel is not eating on its own yet.",
+  "intent": "record_observation",
+  "kind": "keyword"
+ },
+ {
+  "text": "The sparrow took some seeds without help.",
+  "intent": "record_observation",
+  "kind": "paraphrase"
+ },
+ {
+  "text": "Is MAM-0001 eligible for release?",
+  "intent": "check_readiness",
+  "kind": "keyword"
+ },
+ {
+  "text": "What is still missing for the kestrel?",
+  "intent": "check_readiness",
+  "kind": "keyword"
+ },
+ {
+  "text": "Is the tortoise fit for release?",
+  "intent": "check_readiness",
+  "kind": "keyword"
+ },
+ {
+  "text": "Where do we stand with the fox before it can go?",
+  "intent": "check_readiness",
+  "kind": "paraphrase"
+ },
+ {
+  "text": "Show me the records for BRD-0004.",
+  "intent": "show_history",
+  "kind": "keyword"
+ },
+ {
+  "text": "I want to read the whole log of the turtle.",
+  "intent": "show_history",
+  "kind": "paraphrase"
+ },
+ {
+  "text": "List the mammals we have.",
+  "intent": "list_animals",
+  "kind": "keyword"
+ },
+ {
+  "text": "What animals are here?",
+  "intent": "list_animals",
+  "kind": "keyword"
+ },
+ {
+  "text": "I clear BRD-0004.",
+  "intent": "grant_clearance",
+  "kind": "keyword"
+ },
+ {
+  "text": "The vet is satisfied, medically fit for the wild.",
+  "intent": "grant_clearance",
+  "kind": "paraphrase"
+ },
+ {
+  "text": "There will be no clearance for MAM-0001.",
+  "intent": "refuse_clearance",
+  "kind": "keyword"
+ },
+ {
+  "text": "Please withdraw my clearance for the owl.",
+  "intent": "refuse_clearance",
+  "kind": "keyword"
+ },
+ {
+  "text": "Recommend the sparrow for release.",
+  "intent": "request_release",
+  "kind": "keyword"
+ },
+ {
+  "text": "Suggest releasing TRT-0005 next week.",
+  "intent": "request_release",
+  "kind": "keyword"
+ },
+ {
+  "text": "Release the heron.",
+  "intent": "request_release",
+  "kind": "keyword"
+ },
+ {
+  "text": "Approve the recommendation.",
+  "intent": "approve_release",
+  "kind": "keyword"
+ },
+ {
+  "text": "Reject this release.",
+  "intent": "reject_release",
+  "kind": "keyword"
+ },
+ {
+  "text": "Ok",
+  "intent": "confirm",
+  "kind": "keyword"
+ },
+ {
+  "text": "Not really",
+  "intent": "deny",
+  "kind": "keyword"
+ },
+ {
+  "text": "Forget it",
+  "intent": "cancel",
+  "kind": "keyword"
+ },
+ {
+  "text": "Can you help me?",
+  "intent": "help",
+  "kind": "keyword"
+ },
+ {
+  "text": "How much food should the hedgehog get?",
+  "intent": "out_of_scope",
+  "kind": "keyword"
+ },
+ {
+  "text": "Sing me a song.",
+  "intent": "out_of_scope",
+  "kind": "keyword"
+ },
+ {
+  "text": "Book a cab for me.",
+  "intent": "out_of_scope",
+  "kind": "paraphrase"
+ },
+ {
+  "text": "zzz",
+  "intent": "unknown",
+  "kind": "keyword"
+ },
+ {
+  "text": "Purple monkey dishwasher",
+  "intent": "unknown",
+  "kind": "keyword"
+ }
+]

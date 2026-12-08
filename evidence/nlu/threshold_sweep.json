@@ -1,0 +1,79 @@
+[
+  {
+    "threshold": 0.3,
+    "accuracy_all": 0.9412,
+    "correct_on_encoder_cases": 6,
+    "encoder_cases": 8,
+    "wrongly_accepted": 2
+  },
+  {
+    "threshold": 0.35,
+    "accuracy_all": 0.9412,
+    "correct_on_encoder_cases": 6,
+    "encoder_cases": 8,
+    "wrongly_accepted": 2
+  },
+  {
+    "threshold": 0.4,
+    "accuracy_all": 0.9412,
+    "correct_on_encoder_cases": 6,
+    "encoder_cases": 8,
+    "wrongly_accepted": 2
+  },
+  {
+    "threshold": 0.45,
+    "accuracy_all": 0.9118,
+    "correct_on_encoder_cases": 5,
+    "encoder_cases": 8,
+    "wrongly_accepted": 2
+  },
+  {
+    "threshold": 0.5,
+    "accuracy_all": 0.9118,
+    "correct_on_encoder_cases": 5,
+    "encoder_cases": 8,
+    "wrongly_accepted": 2
+  },
+  {
+    "threshold": 0.55,
+    "accuracy_all": 0.8824,
+    "correct_on_encoder_cases": 4,
+    "encoder_cases": 8,
+    "wrongly_accepted": 2
+  },
+  {
+    "threshold": 0.6,
+    "accuracy_all": 0.8529,
+    "correct_on_encoder_cases": 3,
+    "encoder_cases": 8,
+    "wrongly_accepted": 1
+  },
+  {
+    "threshold": 0.65,
+    "accuracy_all": 0.8529,
+    "correct_on_encoder_cases": 3,
+    "encoder_cases": 8,
+    "wrongly_accepted": 1
+  },
+  {
+    "threshold": 0.7,
+    "accuracy_all": 0.8529,
+    "correct_on_encoder_cases": 3,
+    "encoder_cases": 8,
+    "wrongly_accepted": 1
+  },
+  {
+    "threshold": 0.75,
+    "accuracy_all": 0.8529,
+    "correct_on_encoder_cases": 3,
+    "encoder_cases": 8,
+    "wrongly_accepted": 0
+  },
+  {
+    "threshold": 0.8,
+    "accuracy_all": 0.8529,
+    "correct_on_encoder_cases": 3,
+    "encoder_cases": 8,
+    "wrongly_accepted": 0
+  }
+]

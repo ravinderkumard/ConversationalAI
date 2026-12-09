@@ -91,6 +91,7 @@ _DATE_MONTH_DAY = re.compile(
 )
 _DAY_BEFORE_YESTERDAY = re.compile(r"\bday\s+before\s+yesterday\b")
 _YESTERDAY = re.compile(r"\byesterday\b")
+_TOMORROW = re.compile(r"\btomorrow\b")
 _TODAY = re.compile(r"\b(?:today|this\s+(?:morning|afternoon|evening)|tonight|just\s+now)\b")
 _DAYS_AGO = re.compile(r"\b(\d{1,3})\s+days?\s+ago\b")
 
@@ -125,7 +126,8 @@ _ADVERSE = re.compile(
 
 _REFERS = re.compile(r"\b(?:it|him|her|them|this\s+one|that\s+one|same\s+(?:one|animal))\b")
 
-_NOTE_RE = re.compile(r"\bnote\s*(?:that|:)\s*(.+)$", re.IGNORECASE)
+# "note: x", "note that x", "note for BRD-0007: x"
+_NOTE_RE = re.compile(r"\bnote(?:\s+(?:for|on|about)\s+[^:]{1,40}(?=:))?\s*(?:that\b|:)\s*(.+)$", re.IGNORECASE)
 _REASON_RE = re.compile(
     r"\b(?:because|reason(?:\s+for\s+(?:the\s+)?rescue)?\s*(?:is|was|:)|due\s+to|rescued\s+after)\s*:?\s*([^.;!?]+)",
     re.IGNORECASE,
@@ -201,7 +203,9 @@ def _extract_dates(work: str, today: date, entities: dict, errors: list[str]) ->
     for m in list(_DATE_MONTH_DAY.finditer(work)):
         take(m, _make_date(_year(m.group(3), today), _MONTHS[m.group(1)], int(m.group(2))))
 
-    for pattern, offset in ((_DAY_BEFORE_YESTERDAY, 2), (_YESTERDAY, 1), (_TODAY, 0)):
+    # "tomorrow" is reported as a future date so that the domain layer rejects it
+    # instead of the observation being silently dated today.
+    for pattern, offset in ((_DAY_BEFORE_YESTERDAY, 2), (_YESTERDAY, 1), (_TODAY, 0), (_TOMORROW, -1)):
         m = pattern.search(work)
         if m:
             take(m, today - timedelta(days=offset))
@@ -297,6 +301,20 @@ def _extract_test(lowered: str, entities: dict) -> None:
             entities["test_result"] = "pass"
 
 
+# A one-word reply to "pass or fail?" or "is it feeding independently?".
+_BARE_RESULT = re.compile(r"^(?:it\s+)?(pass|passed|fail|failed)\s*[.!]?$")
+_BARE_FEEDING = re.compile(r"^(not\s+)?(?:yet\s+)?independent(?:ly)?\s*[.!]?$")
+
+
+def _extract_bare_answers(lowered: str, entities: dict) -> None:
+    result = _BARE_RESULT.match(lowered)
+    if result:
+        entities["test_result"] = "pass" if result.group(1).startswith("pass") else "fail"
+    feeding = _BARE_FEEDING.match(lowered)
+    if feeding:
+        entities["feeding"] = "not_independent" if feeding.group(1) else "independent"
+
+
 def _extract_feeding(lowered: str, entities: dict) -> None:
     if _FEED_NOT_INDEPENDENT.search(lowered):
         entities["feeding"] = "not_independent"
@@ -332,6 +350,7 @@ def extract_entities(
     _extract_species(lowered, entities)
     _extract_test(lowered, entities)
     _extract_feeding(lowered, entities)
+    _extract_bare_answers(lowered, entities)
 
     if _ADVERSE.search(lowered):
         entities["adverse"] = True

@@ -13,7 +13,9 @@ is remembered (the load is not retried on every message) and is visible in
 """
 from __future__ import annotations
 
+import logging
 import os
+import threading
 from datetime import date
 from typing import Callable, Optional
 
@@ -29,6 +31,8 @@ from wildlife.nlu.intent_encoder import (
 from wildlife.nlu.intent_rules import match_rules
 
 ERR_ENCODER_UNAVAILABLE = "encoder_unavailable"
+
+logger = logging.getLogger(__name__)
 
 # Entities that only make sense for some intents. A "because ..." inside a
 # release request is not a rescue reason, so it is dropped.
@@ -59,18 +63,20 @@ class Parser:
         self._encoder: Optional[IntentEncoder] = None
         self._tried = False
         self._error: Optional[str] = None
+        self._lock = threading.Lock()  # the API serves requests from several threads
 
     # ---------------------------------------------------------------- encoder
 
     def _get_encoder(self) -> Optional[IntentEncoder]:
         if self._factory is None:
             return None
-        if not self._tried:
-            self._tried = True
-            try:
-                self._encoder = self._factory()
-            except EncoderUnavailable as exc:
-                self._error = str(exc)
+        with self._lock:
+            if not self._tried:
+                self._tried = True
+                try:
+                    self._encoder = self._factory()
+                except EncoderUnavailable as exc:
+                    self._error = str(exc)
         return self._encoder
 
     def encoder_status(self) -> dict:
@@ -132,7 +138,12 @@ class Parser:
         if encoder is None:
             errors.append(ERR_ENCODER_UNAVAILABLE)
             return "unknown", 0.0, "none"
-        intent, score, _ = encoder.classify(text)
+        try:
+            intent, score, _ = encoder.classify(text)
+        except Exception:  # a model failure must not stop the conversation
+            logger.exception("Encoder failed; continuing on rules only")
+            errors.append(ERR_ENCODER_UNAVAILABLE)
+            return "unknown", 0.0, "none"
         if intent is None:
             return "unknown", score, "none"
         return intent, score, "encoder"

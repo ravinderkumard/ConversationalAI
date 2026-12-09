@@ -173,7 +173,7 @@ def match_rules(lowered: str, entities: dict) -> Optional[tuple[str, float]]:
     # asked, so a weight only counts here when the user also said "weighs" or
     # "weight". Otherwise the dialogue manager decides what the number is for.
     has_data = any(key in entities for key in _OBSERVATION_ENTITIES) or (
-        "weight_g" in entities and _WEIGH_WORD.search(lowered)
+        ("weight_g" in entities or "weight_candidates" in entities) and _WEIGH_WORD.search(lowered)
     )
     if has_data and not question:
         return "record_observation", INFERRED_CONFIDENCE

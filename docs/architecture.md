@@ -2,7 +2,7 @@
 
 **Course:** AIMLCZG521, Conversational AI. Assignment 1, Phase I
 **Group:** 61, Wildlife Rehabilitation and Release-Readiness Coordinator
-**Status:** Draft design for group review. Nothing described here is implemented yet.
+**Status:** Implemented (8 Dec 2026). Exact interfaces are in [integration.md](integration.md). Not yet run on BITS Prayogshala.
 **Requirements:** see [problem_definition.md](problem_definition.md)
 
 ## 1. Design principles
@@ -329,6 +329,11 @@ Readiness is evaluated again at the moment of approval, because a weight reading
 
 These signatures are the contract between members. Change them only by group agreement.
 
+Added during implementation (the types below are unchanged): `Animal`, `CheckResult`, `Readiness`,
+`HistoryEntry`, `TurnResult`, the `DomainPort` and `SessionBackend` protocols, two exceptions and the
+role table. `handle` also accepts `today`. `GET /animals` lists the animals. A turtle must pass both
+swimming and mobility for C3. See [integration.md](integration.md).
+
 ### 10.1 Shared types (`contracts.py`)
 
 ```python
@@ -418,7 +423,7 @@ Read-only requests return no `ActionResult`; their data is carried in `DialogueO
 | Encoder unavailable              | Continue with rules and report it in `/health`                 | Edge case |
 | Unexpected exception             | Log it, return a general failure reply and never a success       | Edge case |
 
-## 12. Planned source layout
+## 12. Source layout
 
 ```text
 src/wildlife/

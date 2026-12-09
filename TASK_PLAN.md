@@ -7,7 +7,7 @@
 **Phase II extension (Appendix A):** species-guideline retrieval, milestone analytics, veterinary review workflow and release approval tools
 **Brief:** [AIMLCZG521_CRB_Assignment_1_Phase_I.docx.pdf](AIMLCZG521_CRB_Assignment_1_Phase_I.docx.pdf)
 **Target:** finish by Sat, 19 Dec 2026 (provisional: the PDF gives no deadline, so check Taxila and adjust the dates)
-**Last updated:** 5 Dec 2026
+**Last updated:** 8 Dec 2026
 
 **Status:** ✅ Done  🟡 In progress  ⬜ Not started
 
@@ -18,8 +18,8 @@ For build tasks, "Done" means the code has run and produced its output. Screensh
 | Status | Tasks | Estimated hours |
 |---|---|---|
 | ✅ Done | None | 0 |
-| 🟡 In progress | 1, 5, 6, 9–11 and 13 | 15.5 |
-| ⬜ Not started | 2–4, 7, 8, 12 and 14–30 | 48 |
+| 🟡 In progress | 1, 5, 6, 9–20, 24 and 25 | 40 |
+| ⬜ Not started | 2–4, 7, 8, 21–23 and 26–30 | 23.5 |
 | **Total** | **30** | **63.5** |
 
 Task 30 is spare time and has no estimated hours. Hours are totals across all four members.
@@ -77,20 +77,20 @@ Each member needs a real technical module, their own commits, one challenge with
 
 | # | Task | Completion time | Status | Notes |
 |---|---|---|---|---|
-| 12 | Create the synthetic dataset, SQLite schema and seed script | 10 Dec (2 h) | ⬜ | Member 3. No real personal data. |
+| 12 | Create the synthetic dataset, SQLite schema and seed script | 10 Dec (2 h) | 🟡 | Member 3. No real personal data. |
 | 13 | Build input preprocessing, intent handling and entity extraction | 11 Dec (4 h) | 🟡 | Member 1. Code, 93 tests and evaluation done: `docs/nlu.md`, `src/wildlife/nlu/`. 93.5% on 77 utterances (rules + encoder). Still to do: fresh test utterances from other members, run on Prayogshala, screenshots, commit. |
-| 14 | Build multi-turn state, context carry-over and clarification questions | 11 Dec (4 h) | ⬜ | Member 2. Must not ask again for information already given. |
-| 15 | Build the domain rules and tool actions | 11 Dec (4 h) | ⬜ | Member 3. Every action reports one of: succeeded, simulated, failed or pending approval. |
-| 16 | Build response generation and the running interface or API | 12 Dec (4 h) | ⬜ | Member 4. Suggested: FastAPI. |
-| 17 | Add error handling and logging | 12 Dec (2 h) | ⬜ | All members. Cover invalid input, missing information, unavailable tool and failed operation. |
-| 18 | Integrate the modules, run at least 5 use cases and save the transcripts | 13 Dec (3 h) | ⬜ | Substantive original code, not just a configured hosted chatbot |
+| 14 | Build multi-turn state, context carry-over and clarification questions | 11 Dec (4 h) | 🟡 | Member 2. Must not ask again for information already given. |
+| 15 | Build the domain rules and tool actions | 11 Dec (4 h) | 🟡 | Member 3. Every action reports one of: succeeded, simulated, failed or pending approval. |
+| 16 | Build response generation and the running interface or API | 12 Dec (4 h) | 🟡 | Member 4. Suggested: FastAPI. |
+| 17 | Add error handling and logging | 12 Dec (2 h) | 🟡 | All members. Cover invalid input, missing information, unavailable tool and failed operation. |
+| 18 | Integrate the modules, run at least 5 use cases and save the transcripts | 13 Dec (3 h) | 🟡 | Substantive original code, not just a configured hosted chatbot |
 
 ### D4: Initial tests and limitations (1 mark)
 
 | # | Task | Completion time | Status | Notes |
 |---|---|---|---|---|
-| 19 | Write and run at least 5 scenario tests with expected and actual results | 14 Dec (2.5 h) | ⬜ | Member 4, with each owner supplying cases |
-| 20 | Run at least 2 negative or edge tests and the conversational quality checks | 14 Dec (2 h) | ⬜ | Include one multi-turn test that reuses earlier information, one graceful recovery, an ambiguous request and a request the system cannot fulfil |
+| 19 | Write and run at least 5 scenario tests with expected and actual results | 14 Dec (2.5 h) | 🟡 | Member 4, with each owner supplying cases |
+| 20 | Run at least 2 negative or edge tests and the conversational quality checks | 14 Dec (2 h) | 🟡 | Include one multi-turn test that reuses earlier information, one graceful recovery, an ambiguous request and a request the system cannot fulfil |
 | 21 | Run the system and tests on BITS Prayogshala and take screenshots and logs | 15 Dec (2 h) | ⬜ | |
 | 22 | Measure the metrics from task 7 and record how to reproduce them | 15 Dec (2 h) | ⬜ | Model IDs, quantization, inference framework, batch size, workload, library versions and procedure. Repeat measurements where appropriate. |
 | 23 | Record defects, unsuccessful scenarios, limitations and known constraints | 15 Dec (1 h) | ⬜ | |
@@ -99,8 +99,8 @@ Each member needs a real technical module, their own commits, one challenge with
 
 | # | Task | Completion time | Status | Notes |
 |---|---|---|---|---|
-| 24 | Finish `README.md`, `requirements.txt`, `.env.example` and the AI-assistance disclosure | 16 Dec (2 h) | ⬜ | README covers purpose, architecture, prerequisites, setup, run commands, expected input and output, tests, limitations and ownership. List meaningful AI tools, prompts and generated parts. |
-| 25 | Fill in the contribution matrix and `CONTRIBUTIONS.md` | 16 Dec (1 h) | ⬜ | Files, functions, commit IDs, challenge and resolution for each member |
+| 24 | Finish `README.md`, `requirements.txt`, `.env.example` and the AI-assistance disclosure | 16 Dec (2 h) | 🟡 | README covers purpose, architecture, prerequisites, setup, run commands, expected input and output, tests, limitations and ownership. List meaningful AI tools, prompts and generated parts. |
+| 25 | Fill in the contribution matrix and `CONTRIBUTIONS.md` | 16 Dec (1 h) | 🟡 | Files, functions, commit IDs, challenge and resolution for each member |
 | 26 | Write the technical report and export it as `Group_[ID]_A1_PhaseI_Report.pdf` | 17 Dec (5 h) | ⬜ | See the report outline below. Cite sources. |
 | 27 | Record the 12–20 minute screen-and-voice demo | 18 Dec (3 h) | ⬜ | All four identify themselves, explain and run their own code, and describe one challenge. Show startup, repo structure and scenarios. |
 | 28 | Upload to Microsoft Stream, test access, and add the link and timestamps | 18 Dec (1 h) | ⬜ | Update `STREAM_LINK.txt`, the matrix and the report. Check faculty permissions and playback. |
@@ -150,4 +150,4 @@ Tick each one once the screenshot is saved in `evidence/`.
 
 ## Running the completed steps
 
-Nothing to run yet. Add the setup and startup commands here as build tasks are finished.
+See [README.md](README.md). Code, tests and transcripts for tasks 12 and 14–20 exist; each owner still needs to review, commit and take screenshots.

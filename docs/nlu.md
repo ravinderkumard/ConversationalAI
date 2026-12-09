@@ -62,7 +62,7 @@ result = parse("Update BRD-0007, weight is 365 g today.", today=date(2026, 12, 7
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 export PYTHONPATH=src
-.venv/bin/python -m pytest -q                                            # 93 tests
+.venv/bin/python -m pytest tests/nlu -q                                  # 93 tests
 .venv/bin/python -m wildlife.nlu.evaluate --data tests/data/nlu_eval.json --rules-only
 .venv/bin/python -m wildlife.nlu.evaluate --data tests/data/nlu_eval.json
 .venv/bin/python -m wildlife.nlu.tune --data tests/data/nlu_dev.json
@@ -88,6 +88,16 @@ The target for O3 is at least 90%, so it is met on this set. **Read it with care
 - The median parse time of 0.03 ms is dominated by the rules. Encoder cases take longer and should be timed on Prayogshala for O6.
 
 **Encoder mistakes seen:** "We would like to send the sparrow back to the wild" was read as `register_intake`, and "The kestrel managed to feed itself" as `check_readiness`. That is why an encoder result is confirmed with the user before data changes.
+
+## Changes made during integration (8 Dec 2026)
+
+- A one-word answer ("pass", "failed", "independent") is now returned as an entity.
+- "note for BRD-0007: ..." now captures the note.
+- "tomorrow" is returned as a future date, so the domain rejects it instead of using today.
+- A message with two different weights is now recognised as an observation.
+- An encoder failure during classification no longer stops the turn; loading is thread-safe.
+
+The evaluation results below did not change (67/77 rules only, 72/77 with the encoder).
 
 ## Known limitations
 

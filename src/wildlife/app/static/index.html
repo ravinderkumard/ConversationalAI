@@ -86,51 +86,6 @@
       color: #cfe3d8;
     }
 
-    .health-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-    }
-
-    .health-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #9ca3af;
-      display: inline-block;
-    }
-
-    .dot.ok { background: #4ade80; }
-    .dot.warn { background: #fbbf24; }
-    .dot.err { background: #f87171; }
-
-    .header-btn {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    .header-btn:hover {
-      background: rgba(255, 255, 255, 0.24);
-    }
-
     /* Offline / connection warning banner */
     .connection-banner {
       display: none;
@@ -153,21 +108,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-
-    .banner-btn {
-      background: #9a5b08;
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      padding: 5px 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .banner-btn:hover {
-      background: #7c4706;
     }
 
     /* Controls bar */
@@ -200,30 +140,22 @@
       color: var(--muted);
     }
 
-    .segmented {
-      display: inline-flex;
-      background: var(--bg);
+    .role-select {
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .role-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.84rem;
-      font-weight: 500;
+      padding: 6px 10px;
+      min-width: 160px;
       cursor: pointer;
     }
 
-    .role-btn.active {
-      background: var(--brand);
-      color: #ffffff;
-      font-weight: 600;
+    .role-select:focus {
+      outline: 2px solid rgba(29, 77, 58, 0.22);
+      border-color: var(--brand);
     }
 
     .role-hint {
@@ -553,30 +485,6 @@
       border-color: var(--brand);
     }
 
-    .sample-ids {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    .id-chip {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 2px 7px;
-      font-size: 0.75rem;
-      cursor: pointer;
-      color: var(--text);
-    }
-
-    .id-chip:hover {
-      border-color: var(--brand);
-      background: var(--brand-soft);
-    }
-
     .animal-empty {
       padding: 16px;
       border: 1px dashed var(--border);
@@ -681,42 +589,26 @@
         <h1>Wildlife Rehabilitation &amp; Release-Readiness Coordinator</h1>
         <p>Group 61 · Phase I Assistant · Rules decide readiness; actions report explicit status</p>
       </div>
-      <div class="health-bar" aria-label="Backend health status">
-        <span class="health-pill" id="pill-service">
-          <span class="dot" id="dot-service"></span>
-          <span>Service: <strong id="val-service">checking</strong></span>
-        </span>
-        <span class="health-pill" id="pill-db">
-          <span class="dot" id="dot-db"></span>
-          <span>DB: <strong id="val-db">checking</strong></span>
-        </span>
-        <span class="health-pill" id="pill-encoder">
-          <span class="dot" id="dot-encoder"></span>
-          <span>Encoder: <strong id="val-encoder">checking</strong></span>
-        </span>
-        <button type="button" class="header-btn" id="btn-refresh-health">Refresh</button>
-      </div>
     </div>
   </header>
 
   <div class="connection-banner" id="connection-banner" role="alert">
     <div class="connection-banner-inner">
       <span id="connection-banner-text">
-        Backend API is unreachable. Start FastAPI (`uvicorn wildlife.app.api:app --app-dir src`) or switch on Offline UI Preview to inspect interface states.
+        The backend is unreachable. Start it with: uvicorn wildlife.app.api:app --app-dir src
       </span>
-      <button type="button" class="banner-btn" id="btn-toggle-mock">Enable Offline UI Preview</button>
     </div>
   </div>
 
   <section class="controls-bar" aria-label="Role and session controls">
     <div class="controls-inner">
       <div class="role-group">
-        <span class="control-label">Active role:</span>
-        <div class="segmented" role="radiogroup" aria-label="Select user role">
-          <button type="button" class="role-btn active" data-role="caretaker" aria-checked="true">Caretaker</button>
-          <button type="button" class="role-btn" data-role="veterinarian" aria-checked="false">Veterinarian</button>
-          <button type="button" class="role-btn" data-role="coordinator" aria-checked="false">Coordinator</button>
-        </div>
+        <label class="control-label" for="role-select">Active role:</label>
+        <select class="role-select" id="role-select" autocomplete="off">
+          <option value="caretaker" selected>Caretaker</option>
+          <option value="veterinarian">Veterinarian</option>
+          <option value="coordinator">Coordinator</option>
+        </select>
         <span class="role-hint" id="role-hint">Register intakes, record observations, check readiness</span>
       </div>
 
@@ -740,20 +632,23 @@
       <div class="composer-area">
         <div class="quick-prompts" aria-label="Sample prompts">
           <button type="button" class="prompt-chip" data-prompt="List animals">List animals</button>
-          <button type="button" class="prompt-chip" data-prompt="We just got an injured barn owl, weighs 310 grams.">Register owl intake</button>
-          <button type="button" class="prompt-chip" data-prompt="Update BRD-0007, weight is 365 g today.">Record weight 365 g</button>
-          <button type="button" class="prompt-chip" data-prompt="Is BRD-0007 ready to go?">Check BRD-0007 readiness</button>
-          <button type="button" class="prompt-chip" data-prompt="I clear MAM-0003 for release.">Grant vet clearance</button>
-          <button type="button" class="prompt-chip" data-prompt="Recommend MAM-0003 for release.">Recommend release</button>
-          <button type="button" class="prompt-chip" data-prompt="Approve release for MAM-0003.">Approve release</button>
-          <button type="button" class="prompt-chip" data-prompt="What antibiotic dose should I give it?">Test out-of-scope</button>
+          <button type="button" class="prompt-chip" data-prompt="We just got an injured barn owl, weighs 310 grams.">UC1 Register owl</button>
+          <button type="button" class="prompt-chip" data-prompt="Update BRD-0007, weight is 365 g today.">UC2 Record weight</button>
+          <button type="button" class="prompt-chip" data-prompt="It also passed the flight test.">UC2 Flight test</button>
+          <button type="button" class="prompt-chip" data-prompt="Is the owl ready to go?">UC3 Readiness</button>
+          <button type="button" class="prompt-chip" data-prompt="Recommend BRD-0007 for release, we need the cage.">UC4 Early release</button>
+          <button type="button" class="prompt-chip" data-prompt="I clear MAM-0003 for release.">UC5 Clearance</button>
+          <button type="button" class="prompt-chip" data-prompt="Recommend MAM-0003 for release.">UC6 Recommend</button>
+          <button type="button" class="prompt-chip" data-prompt="Approve it.">UC6 Approve</button>
+          <button type="button" class="prompt-chip" data-prompt="Add a note for the turtle.">N3 Ambiguous</button>
+          <button type="button" class="prompt-chip" data-prompt="What antibiotic dose should I give it?">N4 Out of scope</button>
         </div>
 
         <form id="chat-form" class="input-row">
           <textarea
             id="message-input"
             rows="2"
-            maxlength="1000"
+            maxlength="500"
             placeholder="Type a message (e.g., 'Update BRD-0007, weight is 365 g today.' or 'Is it ready to go?')"
             aria-label="Message input"
           ></textarea>
@@ -762,7 +657,7 @@
 
         <div class="composer-footer">
           <span>Enter to send · Shift+Enter for new line</span>
-          <span id="char-count">0 / 1000</span>
+          <span id="char-count">0 / 500</span>
         </div>
       </div>
     </section>
@@ -771,7 +666,6 @@
     <aside class="card" aria-label="Animal record and readiness checks">
       <div class="card-header">
         <h2>Animal &amp; Readiness (C1–C5)</h2>
-        <span class="mono" style="font-size: 0.75rem; color: var(--muted);">GET /animals/{"{id}"}</span>
       </div>
 
       <div class="sidebar-body">
@@ -785,13 +679,6 @@
           />
           <button type="submit" class="secondary-btn">Inspect</button>
         </form>
-
-        <div class="sample-ids">
-          <span>Sample IDs:</span>
-          <button type="button" class="id-chip mono" data-animal="BRD-0007">BRD-0007</button>
-          <button type="button" class="id-chip mono" data-animal="MAM-0003">MAM-0003</button>
-          <button type="button" class="id-chip mono" data-animal="TRT-0001">TRT-0001</button>
-        </div>
 
         <div id="animal-panel-content">
           <div class="animal-empty">
@@ -819,79 +706,11 @@
         failed: "Failed"
       };
 
-      const MOCK_ANIMALS = {
-        "BRD-0007": {
-          animal_id: "BRD-0007",
-          species: "Barn Owl",
-          animal_group: "birds",
-          intake_date: "2026-11-28",
-          intake_weight_g: 310,
-          latest_weight_g: 365,
-          target_weight_g: 420,
-          rescue_reason: "Wing sprain near highway",
-          recommendation_state: "none",
-          readiness: {
-            ready: false,
-            checks: [
-              { id: "C1", name: "Quarantine complete", passed: true, reason: "Preview: quarantine window met" },
-              { id: "C2", name: "Target weight", passed: false, reason: "365 g of 420 g target" },
-              { id: "C3", name: "Movement test", passed: true, reason: "Flight test: pass" },
-              { id: "C4", name: "Independent feeding", passed: false, reason: "No assessment recorded" },
-              { id: "C5", name: "Veterinary clearance", passed: false, reason: "Not yet granted" }
-            ]
-          }
-        },
-        "MAM-0003": {
-          animal_id: "MAM-0003",
-          species: "Indian Palm Squirrel",
-          animal_group: "small mammals",
-          intake_date: "2026-11-05",
-          intake_weight_g: 95,
-          latest_weight_g: 145,
-          target_weight_g: 140,
-          rescue_reason: "Orphaned juvenile, dehydration",
-          recommendation_state: "pending_approval",
-          readiness: {
-            ready: true,
-            checks: [
-              { id: "C1", name: "Quarantine complete", passed: true, reason: "31 days since intake (>= 21 days)" },
-              { id: "C2", name: "Target weight", passed: true, reason: "145 g >= 140 g target (within 7 days)" },
-              { id: "C3", name: "Movement test", passed: true, reason: "Mobility test: pass" },
-              { id: "C4", name: "Independent feeding", passed: true, reason: "Independent feeding recorded" },
-              { id: "C5", name: "Veterinary clearance", passed: true, reason: "Granted by veterinarian" }
-            ]
-          }
-        },
-        "TRT-0001": {
-          animal_id: "TRT-0001",
-          species: "Indian Star Tortoise",
-          animal_group: "turtles",
-          intake_date: "2026-11-20",
-          intake_weight_g: 520,
-          latest_weight_g: 530,
-          target_weight_g: 550,
-          rescue_reason: "Minor shell abrasion",
-          recommendation_state: "none",
-          readiness: {
-            ready: false,
-            checks: [
-              { id: "C1", name: "Quarantine complete", passed: false, reason: "16 of 30 days elapsed" },
-              { id: "C2", name: "Target weight", passed: false, reason: "530 g of 550 g target" },
-              { id: "C3", name: "Movement test", passed: false, reason: "Swim and mobility test pending" },
-              { id: "C4", name: "Independent feeding", passed: true, reason: "Independent feeding recorded" },
-              { id: "C5", name: "Veterinary clearance", passed: false, reason: "Not yet granted" }
-            ]
-          }
-        }
-      };
-
       const state = {
         sessionId: loadOrCreateSessionId(),
         role: "caretaker",
         currentAnimalId: null,
-        sending: false,
-        mockMode: false,
-        backendReachable: false
+        sending: false
       };
 
       // DOM refs
@@ -900,7 +719,7 @@
       const messageInput = document.getElementById("message-input");
       const sendBtn = document.getElementById("btn-send");
       const charCountEl = document.getElementById("char-count");
-      const roleButtons = document.querySelectorAll(".role-btn");
+      const roleSelect = document.getElementById("role-select");
       const roleHintEl = document.getElementById("role-hint");
       const sessionLabelEl = document.getElementById("session-id-label");
       const newSessionBtn = document.getElementById("btn-new-session");
@@ -909,9 +728,6 @@
       const lookupInput = document.getElementById("lookup-input");
       const animalPanelContent = document.getElementById("animal-panel-content");
       const connectionBanner = document.getElementById("connection-banner");
-      const connectionBannerText = document.getElementById("connection-banner-text");
-      const toggleMockBtn = document.getElementById("btn-toggle-mock");
-      const refreshHealthBtn = document.getElementById("btn-refresh-health");
 
       function generateSessionId() {
         const rand = Math.random().toString(36).slice(2, 8);
@@ -942,70 +758,12 @@
         return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       }
 
-      function setHealthIndicator(kind, value, dotClass) {
-        const dotEl = document.getElementById("dot-" + kind);
-        const valEl = document.getElementById("val-" + kind);
-        if (dotEl) {
-          dotEl.className = "dot " + dotClass;
-        }
-        if (valEl) {
-          valEl.textContent = value;
-        }
-      }
-
       async function checkHealth() {
-        if (window.location.protocol === "file:") {
-          state.backendReachable = false;
-          setHealthIndicator("service", "file://", "err");
-          setHealthIndicator("db", "offline", "err");
-          setHealthIndicator("encoder", "offline", "err");
-          updateBanner();
-          return;
-        }
-
         try {
           const res = await fetch("/health", { cache: "no-store" });
-          if (!res.ok) {
-            throw new Error("HTTP " + res.status);
-          }
-          const data = await res.json();
-          state.backendReachable = true;
-          state.mockMode = false;
-
-          setHealthIndicator("service", data.service || "ok", data.service === "ok" ? "ok" : "warn");
-          setHealthIndicator(
-            "db",
-            data.database || "unknown",
-            data.database === "ok" ? "ok" : "warn"
-          );
-          setHealthIndicator(
-            "encoder",
-            data.encoder || "unknown",
-            data.encoder === "ok" ? "ok" : "warn"
-          );
+          connectionBanner.classList.toggle("visible", !res.ok);
         } catch (_) {
-          state.backendReachable = false;
-          setHealthIndicator("service", "unreachable", "err");
-          setHealthIndicator("db", "unreachable", "err");
-          setHealthIndicator("encoder", "unreachable", "err");
-        }
-        updateBanner();
-      }
-
-      function updateBanner() {
-        if (state.backendReachable) {
-          connectionBanner.classList.remove("visible");
-          return;
-        }
-        connectionBanner.classList.add("visible");
-        if (state.mockMode) {
-          connectionBannerText.textContent =
-            "Offline UI Preview is active (browser-only mock responses; no backend or database is running).";
-          toggleMockBtn.textContent = "Disable Offline Preview";
-        } else {
-          connectionBannerText.textContent =
-            "Backend API is unreachable. Start FastAPI (uvicorn wildlife.app.api:app --app-dir src) or enable Offline UI Preview.";
-          toggleMockBtn.textContent = "Enable Offline UI Preview";
+          connectionBanner.classList.add("visible");
         }
       }
 
@@ -1175,16 +933,6 @@
           return;
         }
 
-        if (state.mockMode) {
-          const mockAnimal = MOCK_ANIMALS[normalized];
-          if (!mockAnimal) {
-            renderAnimalEmpty("Offline preview: animal '" + normalized + "' not found. Try BRD-0007, MAM-0003, or TRT-0001.");
-            return;
-          }
-          renderAnimalRecord(mockAnimal);
-          return;
-        }
-
         try {
           const res = await fetch("/animals/" + encodeURIComponent(normalized), { cache: "no-store" });
           if (res.status === 404) {
@@ -1202,97 +950,6 @@
         }
       }
 
-      function mockChatResponse(message) {
-        const lower = message.toLowerCase();
-        const idMatch = message.match(/\b(?:BRD|MAM|TRT)-\d{4}\b/i);
-        let activeId = state.currentAnimalId;
-        if (idMatch) {
-          activeId = idMatch[0].toUpperCase();
-        } else if (lower.includes("owl")) {
-          activeId = "BRD-0007";
-        } else if (lower.includes("squirrel")) {
-          activeId = "MAM-0003";
-        } else if (lower.includes("turtle") || lower.includes("tortoise")) {
-          activeId = "TRT-0001";
-        }
-
-        if (lower.includes("antibiotic") || lower.includes("dose")) {
-          return {
-            reply: "Declined: treatment and medication advice are out of scope. Please consult a veterinarian.",
-            results: [],
-            current_animal_id: activeId
-          };
-        }
-        if (lower.includes("list") && lower.includes("animal")) {
-          return {
-            reply: "[Offline preview] Sample animals: BRD-0007 (Barn Owl), MAM-0003 (Indian Palm Squirrel), TRT-0001 (Indian Star Tortoise).",
-            results: [],
-            current_animal_id: activeId
-          };
-        }
-        if (lower.includes("clear") && state.role !== "veterinarian") {
-          return {
-            reply: "Failed: only the veterinarian role can grant or refuse medical clearance.",
-            results: [{ status: "failed", code: "role_not_permitted" }],
-            current_animal_id: activeId
-          };
-        }
-        if (lower.includes("approve")) {
-          if (state.role !== "veterinarian") {
-            return {
-              reply: "Failed: only the veterinarian role can approve a release recommendation.",
-              results: [{ status: "failed", code: "role_not_permitted" }],
-              current_animal_id: activeId
-            };
-          }
-          return {
-            reply: "[Offline preview] Approval recorded for " + (activeId || "MAM-0003") + ". Physical release is simulated.",
-            results: [
-              { status: "succeeded", code: "approval_recorded" },
-              { status: "simulated", code: "release_simulated" }
-            ],
-            current_animal_id: activeId
-          };
-        }
-        if (lower.includes("recommend") || lower.includes("release")) {
-          if (state.role === "caretaker") {
-            return {
-              reply: "Failed: only a coordinator or veterinarian can request a release recommendation.",
-              results: [{ status: "failed", code: "role_not_permitted" }],
-              current_animal_id: activeId
-            };
-          }
-          const animal = MOCK_ANIMALS[activeId];
-          if (animal && !animal.readiness.ready) {
-            return {
-              reply: "Failed: release recommendation blocked for " + activeId + ". Mandatory checks are incomplete.",
-              results: [{ status: "failed", code: "release_blocked" }],
-              current_animal_id: activeId
-            };
-          }
-          return {
-            reply: "[Offline preview] Release recommendation for " + (activeId || "MAM-0003") + " is pending veterinarian approval.",
-            results: [{ status: "pending_approval", code: "recommendation_created" }],
-            current_animal_id: activeId
-          };
-        }
-        if (lower.includes("ready") || lower.includes("readiness")) {
-          const animal = MOCK_ANIMALS[activeId || "BRD-0007"];
-          return {
-            reply: animal
-              ? "[Offline preview] " + animal.animal_id + " (" + animal.species + ") readiness loaded in the sidebar."
-              : "Which animal should I check?",
-            results: [],
-            current_animal_id: animal ? animal.animal_id : activeId
-          };
-        }
-        return {
-          reply: "[Offline preview] Simulated turn for '" + message + "' as " + state.role + ".",
-          results: [{ status: "simulated", code: "offline_ui_preview" }],
-          current_animal_id: activeId
-        };
-      }
-
       async function sendMessage(rawText) {
         const message = rawText.trim();
         if (!message || state.sending) return;
@@ -1308,44 +965,39 @@
         });
 
         messageInput.value = "";
-        charCountEl.textContent = "0 / 1000";
+        charCountEl.textContent = "0 / 500";
 
         try {
-          let data;
-          if (state.mockMode) {
-            data = mockChatResponse(message);
-          } else {
-            const response = await fetch("/chat", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                session_id: state.sessionId,
-                role: state.role,
-                message: message
-              })
-            });
+          const response = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              session_id: state.sessionId,
+              role: state.role,
+              message: message
+            })
+          });
 
-            if (!response.ok) {
-              let detail = "HTTP " + response.status;
-              try {
-                const errJson = await response.json();
-                if (errJson && errJson.detail) {
-                  detail = typeof errJson.detail === "string"
-                    ? errJson.detail
-                    : JSON.stringify(errJson.detail);
-                }
-              } catch (_) {
-                // Keep HTTP status message.
+          if (!response.ok) {
+            let detail = "HTTP " + response.status;
+            try {
+              const errJson = await response.json();
+              if (errJson && errJson.detail) {
+                detail = typeof errJson.detail === "string"
+                  ? errJson.detail
+                  : JSON.stringify(errJson.detail);
               }
-              appendMessage({
-                sender: "assistant",
-                text: "Request failed (" + detail + "). Nothing was saved.",
-                results: [{ status: "failed", code: "http_error" }]
-              });
-              return;
+            } catch (_) {
+              // Keep HTTP status message.
             }
-            data = await response.json();
+            appendMessage({
+              sender: "assistant",
+              text: "Request failed (" + detail + "). Nothing was saved.",
+              results: [{ status: "failed", code: "http_error" }]
+            });
+            return;
           }
+          const data = await response.json();
 
           appendMessage({
             sender: "assistant",
@@ -1353,16 +1005,15 @@
             results: Array.isArray(data.results) ? data.results : []
           });
 
+          updateActiveAnimalBadge(data.current_animal_id);
           if (data.current_animal_id) {
-            updateActiveAnimalBadge(data.current_animal_id);
             fetchAnimalDetails(data.current_animal_id);
           }
         } catch (_) {
-          state.backendReachable = false;
-          updateBanner();
+          connectionBanner.classList.add("visible");
           appendMessage({
             sender: "assistant",
-            text: "Failed: unable to reach POST /chat. Check that the FastAPI server is running (or enable Offline UI Preview).",
+            text: "Failed: unable to reach the server, so I cannot confirm that anything was saved.",
             results: [{ status: "failed", code: "network_unavailable" }]
           });
         } finally {
@@ -1374,23 +1025,12 @@
       }
 
       // Event listeners
-      roleButtons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const nextRole = btn.dataset.role;
-          if (!nextRole || nextRole === state.role) return;
-
-          state.role = nextRole;
-          roleButtons.forEach((b) => {
-            const active = b.dataset.role === nextRole;
-            b.classList.toggle("active", active);
-            b.setAttribute("aria-checked", String(active));
-          });
-          roleHintEl.textContent = ROLE_DESCRIPTIONS[nextRole] || "";
-
-          appendMessage({
-            sender: "system",
-            text: "Role switched to " + nextRole + " (active animal preserved; any pending prompt discarded)."
-          });
+      roleSelect.addEventListener("change", () => {
+        state.role = roleSelect.value;
+        roleHintEl.textContent = ROLE_DESCRIPTIONS[state.role] || "";
+        appendMessage({
+          sender: "system",
+          text: "Role switched to " + state.role + " (active animal preserved; any pending prompt discarded)."
         });
       });
 
@@ -1414,7 +1054,7 @@
       });
 
       messageInput.addEventListener("input", () => {
-        charCountEl.textContent = messageInput.value.length + " / 1000";
+        charCountEl.textContent = messageInput.value.length + " / 500";
       });
 
       messageInput.addEventListener("keydown", (event) => {
@@ -1427,7 +1067,7 @@
       document.querySelectorAll(".prompt-chip").forEach((chip) => {
         chip.addEventListener("click", () => {
           messageInput.value = chip.dataset.prompt || "";
-          charCountEl.textContent = messageInput.value.length + " / 1000";
+          charCountEl.textContent = messageInput.value.length + " / 500";
           messageInput.focus();
         });
       });
@@ -1439,27 +1079,6 @@
           updateActiveAnimalBadge(id);
           fetchAnimalDetails(id);
         }
-      });
-
-      document.querySelectorAll(".id-chip").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          const id = chip.dataset.animal;
-          updateActiveAnimalBadge(id);
-          fetchAnimalDetails(id);
-        });
-      });
-
-      refreshHealthBtn.addEventListener("click", checkHealth);
-
-      toggleMockBtn.addEventListener("click", () => {
-        state.mockMode = !state.mockMode;
-        updateBanner();
-        appendMessage({
-          sender: "system",
-          text: state.mockMode
-            ? "Offline UI Preview enabled. Replies are simulated locally in the browser."
-            : "Offline UI Preview disabled. Requests will target the FastAPI backend."
-        });
       });
 
       // Initialize

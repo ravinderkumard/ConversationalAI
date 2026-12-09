@@ -1,97 +1,34 @@
-"""FastAPI application hosting the static chat UI and Section 10.3 HTTP API.
+"""FastAPI application: the chat page and the HTTP interface (section 10.3).
 
-Run locally from the repository root with:
-    uvicorn wildlife.app.api:app --app-dir src --reload
+Run from the repository root:
+    uvicorn wildlife.app.api:app --app-dir src
+
+The role is chosen in the page to simulate users. It is not authentication.
 """
-
 from __future__ import annotations
 
 import logging
-import re
+import os
+from contextlib import asynccontextmanager
+from dataclasses import asdict
+from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from wildlife.contracts import ActionStatus, Role
+from wildlife.app.pipeline import AppContext, build_app_context, failure_turn
+from wildlife.contracts import ActionStatus, Role, StorageUnavailable, UnknownAnimal
 
 logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-MAX_MESSAGE_LENGTH = 1000
-ANIMAL_ID_PATTERN = re.compile(r"\b(?:BRD|MAM|TRT)-\d{4}\b", re.IGNORECASE)
-
-# Synthetic stub data used only while Member 1-3 backend modules are not yet wired.
-_STUB_ANIMALS: dict[str, dict[str, Any]] = {
-    "BRD-0007": {
-        "animal_id": "BRD-0007",
-        "species": "Barn Owl",
-        "animal_group": "birds",
-        "intake_date": "2026-11-28",
-        "intake_weight_g": 310,
-        "latest_weight_g": 365,
-        "target_weight_g": 420,
-        "rescue_reason": "Wing sprain near highway",
-        "recommendation_state": "none",
-        "readiness": {
-            "ready": False,
-            "checks": [
-                {"id": "C1", "name": "Quarantine complete", "passed": True, "reason": "8+ days sample stub (preview)"},
-                {"id": "C2", "name": "Target weight", "passed": False, "reason": "365 g of 420 g target"},
-                {"id": "C3", "name": "Movement test", "passed": True, "reason": "Flight test: pass"},
-                {"id": "C4", "name": "Independent feeding", "passed": False, "reason": "No assessment recorded"},
-                {"id": "C5", "name": "Veterinary clearance", "passed": False, "reason": "Not yet granted"},
-            ],
-        },
-    },
-    "MAM-0003": {
-        "animal_id": "MAM-0003",
-        "species": "Indian Palm Squirrel",
-        "animal_group": "small mammals",
-        "intake_date": "2026-11-05",
-        "intake_weight_g": 95,
-        "latest_weight_g": 145,
-        "target_weight_g": 140,
-        "rescue_reason": "Orphaned juvenile, dehydration",
-        "recommendation_state": "pending_approval",
-        "readiness": {
-            "ready": True,
-            "checks": [
-                {"id": "C1", "name": "Quarantine complete", "passed": True, "reason": "31 days since intake (>= 21 days)"},
-                {"id": "C2", "name": "Target weight", "passed": True, "reason": "145 g >= 140 g target (within 7 days)"},
-                {"id": "C3", "name": "Movement test", "passed": True, "reason": "Mobility test: pass"},
-                {"id": "C4", "name": "Independent feeding", "passed": True, "reason": "Independent feeding recorded"},
-                {"id": "C5", "name": "Veterinary clearance", "passed": True, "reason": "Granted by veterinarian"},
-            ],
-        },
-    },
-    "TRT-0001": {
-        "animal_id": "TRT-0001",
-        "species": "Indian Star Tortoise",
-        "animal_group": "turtles",
-        "intake_date": "2026-11-20",
-        "intake_weight_g": 520,
-        "latest_weight_g": 530,
-        "target_weight_g": 550,
-        "rescue_reason": "Minor shell abrasion",
-        "recommendation_state": "none",
-        "readiness": {
-            "ready": False,
-            "checks": [
-                {"id": "C1", "name": "Quarantine complete", "passed": False, "reason": "16 of 30 days elapsed"},
-                {"id": "C2", "name": "Target weight", "passed": False, "reason": "530 g of 550 g target"},
-                {"id": "C3", "name": "Movement test", "passed": False, "reason": "Swim and mobility test pending"},
-                {"id": "C4", "name": "Independent feeding", "passed": True, "reason": "Independent feeding recorded"},
-                {"id": "C5", "name": "Veterinary clearance", "passed": False, "reason": "Not yet granted"},
-            ],
-        },
-    },
-}
-
-_STUB_SESSIONS: dict[str, str | None] = {}
+# Hard limit on the request body. The NLU rejects messages over 500 characters
+# with a readable reply.
+MAX_REQUEST_LENGTH = 2000
 
 
 class ChatRequest(BaseModel):
@@ -99,7 +36,7 @@ class ChatRequest(BaseModel):
 
     session_id: str = Field(..., min_length=1, max_length=128)
     role: Role
-    message: str = Field(..., min_length=1, max_length=MAX_MESSAGE_LENGTH)
+    message: str = Field(..., min_length=1, max_length=MAX_REQUEST_LENGTH)
 
     @field_validator("session_id", "message")
     @classmethod
@@ -111,8 +48,6 @@ class ChatRequest(BaseModel):
 
 
 class ActionResultPayload(BaseModel):
-    """Action status item returned inside POST /chat responses."""
-
     status: ActionStatus
     code: str
 
@@ -122,238 +57,108 @@ class ChatResponse(BaseModel):
 
     reply: str
     results: list[ActionResultPayload] = Field(default_factory=list)
-    current_animal_id: str | None = None
+    current_animal_id: Optional[str] = None
 
 
 class HealthResponse(BaseModel):
-    """Response body for GET /health."""
-
-    status: str
+    status: str  # "ok" or "degraded"
     service: str
-    database: str
-    encoder: str
-    mode: str
+    database: str  # "ok", "read_only" or "unavailable"
+    encoder: str  # "ok", "disabled" or "unavailable"
 
 
-def _try_run_pipeline(request: ChatRequest) -> ChatResponse | None:
-    """Delegate to wildlife.app.pipeline if implemented; otherwise return None."""
-    try:
-        from wildlife.app import pipeline  # type: ignore[import-not-found]
-    except ImportError:
-        return None
-
-    run_turn = getattr(pipeline, "run_turn", None)
-    if run_turn is None:
-        return None
-
-    result = run_turn(
-        session_id=request.session_id,
-        role=request.role,
-        message=request.message,
-    )
-    return ChatResponse(**result)
+def _animal_payload(context: AppContext, animal_id: str) -> dict[str, Any]:
+    domain = context.domain
+    animal = domain.get_animal(animal_id)
+    report = domain.evaluate_readiness(animal_id, date.today())
+    return {
+        **asdict(animal),
+        "latest_weight_g": domain.latest_weight(animal_id),
+        "recommendation_state": domain.recommendation_state(animal_id) or "none",
+        "readiness": {"ready": report.ready, "checks": [asdict(c) for c in report.checks]},
+    }
 
 
-def _handle_stub_chat(request: ChatRequest) -> ChatResponse:
-    """Provide deterministic preview responses while backend modules are unbuilt.
+def create_app(context: Optional[AppContext] = None) -> FastAPI:
+    """``context`` is injected by tests; otherwise it is built at start-up."""
 
-    Follows Design Principle 2 ('No unearned success'): write-like requests report
-    `simulated` (never `succeeded`) and clearly state that the SQLite backend is not
-    connected yet.
-    """
-    text_lower = request.message.lower()
-    match = ANIMAL_ID_PATTERN.search(request.message)
-    if match:
-        _STUB_SESSIONS[request.session_id] = match.group(0).upper()
-    elif "owl" in text_lower:
-        _STUB_SESSIONS[request.session_id] = "BRD-0007"
-    elif "squirrel" in text_lower:
-        _STUB_SESSIONS[request.session_id] = "MAM-0003"
-    elif "turtle" in text_lower or "tortoise" in text_lower:
-        _STUB_SESSIONS[request.session_id] = "TRT-0001"
+    @asynccontextmanager
+    async def lifespan(application: FastAPI):
+        if application.state.context is None:
+            application.state.context = build_app_context()
+            # Load the encoder now so the first message is not slow.
+            application.state.context.parser.encoder_status()
+        yield
 
-    current_id = _STUB_SESSIONS.get(request.session_id)
-
-    if any(word in text_lower for word in ("antibiotic", "dose", "dosage", "diagnos", "prescribe", "medication")):
-        return ChatResponse(
-            reply=(
-                "Declined: I cannot provide medical diagnoses, treatment, or medication advice. "
-                "Please consult a veterinarian directly. I can help record observations, check release readiness, "
-                "or manage clearances and release recommendations."
-            ),
-            results=[],
-            current_animal_id=current_id,
-        )
-
-    if "list" in text_lower and "animal" in text_lower:
-        listing = ", ".join(
-            f"{aid} ({info['species']})" for aid, info in _STUB_ANIMALS.items()
-        )
-        return ChatResponse(
-            reply=f"Preview animals available in the stub host: {listing}.",
-            results=[],
-            current_animal_id=current_id,
-        )
-
-    if any(word in text_lower for word in ("ready", "readiness", "status", "check")):
-        if not current_id:
-            return ChatResponse(
-                reply="Which animal would you like to check? Try BRD-0007, MAM-0003, or TRT-0001.",
-                results=[],
-                current_animal_id=None,
-            )
-        animal = _STUB_ANIMALS.get(current_id)
-        if not animal:
-            return ChatResponse(
-                reply=f"Unknown animal '{current_id}'. Available preview IDs: BRD-0007, MAM-0003, TRT-0001.",
-                results=[],
-                current_animal_id=None,
-            )
-        checks = animal["readiness"]["checks"]
-        passed = [f"{c['id']} ({c['name']})" for c in checks if c["passed"]]
-        failed = [f"{c['id']} ({c['name']}: {c['reason']})" for c in checks if not c["passed"]]
-        state_label = "ready for release recommendation" if animal["readiness"]["ready"] else "not ready for release"
-        return ChatResponse(
-            reply=(
-                f"[Stub preview] {current_id} ({animal['species']}) is {state_label}.\n"
-                f"Passed: {', '.join(passed) if passed else 'none'}.\n"
-                f"Open: {', '.join(failed) if failed else 'none'}."
-            ),
-            results=[],
-            current_animal_id=current_id,
-        )
-
-    if "clear" in text_lower and request.role != Role.VETERINARIAN:
-        return ChatResponse(
-            reply=(
-                f"Failed: only the veterinarian role can grant or refuse medical clearance "
-                f"(current role: {request.role.value})."
-            ),
-            results=[ActionResultPayload(status=ActionStatus.FAILED, code="role_not_permitted")],
-            current_animal_id=current_id,
-        )
-
-    if "approve" in text_lower:
-        if request.role != Role.VETERINARIAN:
-            return ChatResponse(
-                reply=(
-                    f"Failed: only the veterinarian role can approve a release recommendation "
-                    f"(current role: {request.role.value})."
-                ),
-                results=[ActionResultPayload(status=ActionStatus.FAILED, code="role_not_permitted")],
-                current_animal_id=current_id,
-            )
-        return ChatResponse(
-            reply=(
-                f"[Stub preview] Approval previewed for {current_id or 'selected animal'}. "
-                "No database record was changed because SQLite domain services are not wired yet."
-            ),
-            results=[ActionResultPayload(status=ActionStatus.SIMULATED, code="stub_approval_preview")],
-            current_animal_id=current_id,
-        )
-
-    if any(word in text_lower for word in ("recommend", "release")):
-        if request.role == Role.CARETAKER:
-            return ChatResponse(
-                reply="Failed: only a coordinator or veterinarian can request a release recommendation.",
-                results=[ActionResultPayload(status=ActionStatus.FAILED, code="role_not_permitted")],
-                current_animal_id=current_id,
-            )
-        animal = _STUB_ANIMALS.get(current_id or "")
-        if animal and not animal["readiness"]["ready"]:
-            open_checks = [c["name"] for c in animal["readiness"]["checks"] if not c["passed"]]
-            return ChatResponse(
-                reply=(
-                    f"Failed: release recommendation blocked for {current_id}. "
-                    f"Incomplete checks: {', '.join(open_checks)}."
-                ),
-                results=[ActionResultPayload(status=ActionStatus.FAILED, code="release_blocked")],
-                current_animal_id=current_id,
-            )
-        return ChatResponse(
-            reply=(
-                f"[Stub preview] Release recommendation for {current_id or 'animal'} would enter "
-                "pending approval once Member 3 domain persistence is connected."
-            ),
-            results=[ActionResultPayload(status=ActionStatus.PENDING_APPROVAL, code="stub_pending_preview")],
-            current_animal_id=current_id,
-        )
-
-    if any(word in text_lower for word in ("register", "intake", "weight", "weighs", "flight", "mobility", "feeding", "note", "clear")):
-        return ChatResponse(
-            reply=(
-                f"[Stub preview] Received '{request.message}' as {request.role.value}. "
-                "No record was saved because NLU, dialogue, and SQLite domain modules are not wired yet."
-            ),
-            results=[ActionResultPayload(status=ActionStatus.SIMULATED, code="stub_host_preview")],
-            current_animal_id=current_id,
-        )
-
-    return ChatResponse(
-        reply=(
-            "Welcome to the Wildlife Release-Readiness Coordinator (stub host). "
-            "Try asking about BRD-0007, MAM-0003, or TRT-0001 (e.g., 'List animals', "
-            "'Is BRD-0007 ready?', or 'Recommend MAM-0003 for release')."
-        ),
-        results=[],
-        current_animal_id=current_id,
-    )
-
-
-def create_app() -> FastAPI:
-    """Create and configure the FastAPI application instance."""
     application = FastAPI(
         title="Wildlife Rehabilitation & Release-Readiness Coordinator",
-        version="0.1.0",
+        version="1.0.0",
         description="Group 61 Phase I web chat interface and HTTP API.",
+        lifespan=lifespan,
     )
+    application.state.context = context
+    application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
-    if STATIC_DIR.is_dir():
-        application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    def ctx(request: Request) -> AppContext:
+        return request.app.state.context
+
+    # Plain "def" endpoints run in a worker thread, so SQLite and the encoder
+    # do not block the server.
 
     @application.get("/", include_in_schema=False)
-    async def serve_index() -> FileResponse:
-        index_path = STATIC_DIR / "index.html"
-        if not index_path.is_file():
-            raise HTTPException(status_code=404, detail="Frontend index.html not found.")
-        return FileResponse(index_path)
+    def serve_index() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html")
 
     @application.get("/health", response_model=HealthResponse)
-    async def health() -> HealthResponse:
+    def health(request: Request) -> HealthResponse:
+        context = ctx(request)
+        try:
+            context.domain.find_animals()
+            database = "read_only" if context.domain.repo.read_only else "ok"
+        except StorageUnavailable:
+            database = "unavailable"
+        status = context.parser.encoder_status()
+        encoder = "ok" if status["available"] else ("unavailable" if status["enabled"] else "disabled")
+        healthy = database == "ok" and encoder != "unavailable"
         return HealthResponse(
-            status="ok",
-            service="ok",
-            database="unavailable",
-            encoder="unavailable",
-            mode="stub",
+            status="ok" if healthy else "degraded", service="ok", database=database, encoder=encoder
         )
 
     @application.post("/chat", response_model=ChatResponse)
-    async def chat(request: ChatRequest) -> ChatResponse:
+    def chat(body: ChatRequest, request: Request) -> ChatResponse:
         try:
-            pipeline_response = _try_run_pipeline(request)
-            if pipeline_response is not None:
-                return pipeline_response
-            return _handle_stub_chat(request)
-        except HTTPException:
-            raise
+            turn = ctx(request).pipeline.run_turn(body.session_id, body.role, body.message)
         except Exception:
-            logger.exception("Unexpected error handling /chat request")
-            return ChatResponse(
-                reply="Failed: an unexpected server error occurred. No records were changed.",
-                results=[ActionResultPayload(status=ActionStatus.FAILED, code="internal_error")],
-                current_animal_id=None,
-            )
+            logger.exception("Unexpected error handling /chat")
+            turn = failure_turn()
+        return ChatResponse(
+            reply=turn.reply,
+            results=[ActionResultPayload(status=r.status, code=r.code) for r in turn.results],
+            current_animal_id=turn.current_animal_id,
+        )
+
+    @application.get("/animals")
+    def list_animals(request: Request) -> list[dict[str, Any]]:
+        try:
+            return [asdict(a) for a in ctx(request).domain.find_animals()]
+        except StorageUnavailable:
+            raise HTTPException(status_code=503, detail="Database unavailable.")
 
     @application.get("/animals/{animal_id}")
-    async def get_animal(animal_id: str) -> dict[str, Any]:
-        normalized_id = animal_id.strip().upper()
-        animal = _STUB_ANIMALS.get(normalized_id)
-        if animal is None:
-            raise HTTPException(status_code=404, detail=f"Animal '{normalized_id}' not found.")
-        return animal
+    def get_animal(animal_id: str, request: Request) -> dict[str, Any]:
+        normalized = animal_id.strip().upper()
+        try:
+            return _animal_payload(ctx(request), normalized)
+        except UnknownAnimal:
+            raise HTTPException(status_code=404, detail=f"Animal '{normalized}' not found.")
+        except StorageUnavailable:
+            raise HTTPException(status_code=503, detail="Database unavailable.")
 
     return application
 
 
+logging.basicConfig(
+    level=os.environ.get("WILDLIFE_LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
 app = create_app()

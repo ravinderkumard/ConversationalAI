@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wildlife Rehabilitation &amp; Release-Readiness Coordinator</title>
+  <style>
+    :root {
+      --bg: #f3f5f1;
+      --surface: #ffffff;
+      --surface-alt: #f8faf6;
+      --border: #d8e0d4;
+      --text: #1c271f;
+      --muted: #5a6b5e;
+      --brand: #1d4d3a;
+      --brand-dark: #15392b;
+      --brand-soft: #e6f0eb;
+
+      --status-succeeded-bg: #e7f6ec;
+      --status-succeeded-fg: #146c38;
+      --status-succeeded-bd: #b4e2c4;
+
+      --status-simulated-bg: #e8f1fb;
+      --status-simulated-fg: #1b569e;
+      --status-simulated-bd: #bad4f5;
+
+      --status-pending-bg: #fef4e2;
+      --status-pending-fg: #9a5b08;
+      --status-pending-bd: #f5d8a3;
+
+      --status-failed-bg: #fdebec;
+      --status-failed-fg: #a6212c;
+      --status-failed-bd: #f4bec3;
+
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(20, 35, 25, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--brand);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--brand-dark);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .title-block p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: #cfe3d8;
+    }
+
+    /* Offline / connection warning banner */
+    .connection-banner {
+      display: none;
+      background: #fef4e2;
+      border-bottom: 1px solid #f5d8a3;
+      color: #7c4706;
+      padding: 9px 20px;
+      font-size: 0.86rem;
+    }
+
+    .connection-banner.visible {
+      display: block;
+    }
+
+    .connection-banner-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Controls bar */
+    .controls-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+
+    .controls-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .role-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .role-select {
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      min-width: 160px;
+      cursor: pointer;
+    }
+
+    .role-select:focus {
+      outline: 2px solid rgba(29, 77, 58, 0.22);
+      border-color: var(--brand);
+    }
+
+    .role-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .session-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .session-id-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      color: var(--text);
+    }
+
+    .secondary-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: var(--surface-alt);
+      border-color: #b7c4b1;
+    }
+
+    /* Main workspace */
+    .workspace {
+      flex: 1;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 20px 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Chat column */
+    .chat-card {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 190px);
+      min-height: 500px;
+    }
+
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 650;
+    }
+
+    .active-animal-badge {
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid #c2dbcd;
+      font-weight: 600;
+    }
+
+    .active-animal-badge.empty {
+      background: var(--bg);
+      color: var(--muted);
+      border-color: var(--border);
+      font-weight: 500;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #fbfcfa;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand-dark);
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .msg.system {
+      align-self: center;
+      max-width: 96%;
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.82rem;
+      border-style: dashed;
+      text-align: center;
+      padding: 7px 12px;
+    }
+
+    .msg-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .msg.user .msg-meta {
+      color: #d7e9df;
+    }
+
+    .msg.assistant .msg-meta {
+      color: var(--muted);
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 650;
+      border: 1px solid transparent;
+    }
+
+    .status-badge.succeeded {
+      background: var(--status-succeeded-bg);
+      color: var(--status-succeeded-fg);
+      border-color: var(--status-succeeded-bd);
+    }
+
+    .status-badge.simulated {
+      background: var(--status-simulated-bg);
+      color: var(--status-simulated-fg);
+      border-color: var(--status-simulated-bd);
+    }
+
+    .status-badge.pending_approval {
+      background: var(--status-pending-bg);
+      color: var(--status-pending-fg);
+      border-color: var(--status-pending-bd);
+    }
+
+    .status-badge.failed {
+      background: var(--status-failed-bg);
+      color: var(--status-failed-fg);
+      border-color: var(--status-failed-bd);
+    }
+
+    .status-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    /* Quick prompts & composer */
+    .composer-area {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 10px 14px 12px;
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .prompt-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.77rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .prompt-chip:hover {
+      background: var(--brand-soft);
+      border-color: #b7d2c3;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      min-height: 44px;
+      max-height: 120px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    textarea:focus {
+      outline: 2px solid rgba(29, 77, 58, 0.22);
+      border-color: var(--brand);
+    }
+
+    .send-btn {
+      background: var(--brand);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      height: 44px;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      background: var(--brand-dark);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .composer-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Sidebar: Animal & Readiness */
+    .sidebar-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lookup-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    .lookup-input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+    }
+
+    .lookup-input:focus {
+      outline: 2px solid rgba(29, 77, 58, 0.22);
+      border-color: var(--brand);
+    }
+
+    .animal-empty {
+      padding: 16px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .animal-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+
+    .meta-item .meta-label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .meta-item .meta-value {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .readiness-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .readiness-header h3 {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 650;
+    }
+
+    .check-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .check-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #ffffff;
+      font-size: 0.82rem;
+    }
+
+    .check-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .check-tag {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .check-tag.pass {
+      background: var(--status-succeeded-bg);
+      color: var(--status-succeeded-fg);
+      border-color: var(--status-succeeded-bd);
+    }
+
+    .check-tag.fail {
+      background: var(--status-failed-bg);
+      color: var(--status-failed-fg);
+      border-color: var(--status-failed-bd);
+    }
+
+    .check-reason {
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="title-block">
+        <h1>Wildlife Rehabilitation &amp; Release-Readiness Coordinator</h1>
+        <p>Group 61 · Phase I Assistant · Rules decide readiness; actions report explicit status</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="connection-banner" id="connection-banner" role="alert">
+    <div class="connection-banner-inner">
+      <span id="connection-banner-text">
+        The backend is unreachable. Start it with: uvicorn wildlife.app.api:app --app-dir src
+      </span>
+    </div>
+  </div>
+
+  <section class="controls-bar" aria-label="Role and session controls">
+    <div class="controls-inner">
+      <div class="role-group">
+        <label class="control-label" for="role-select">Active role:</label>
+        <select class="role-select" id="role-select" autocomplete="off">
+          <option value="caretaker" selected>Caretaker</option>
+          <option value="veterinarian">Veterinarian</option>
+          <option value="coordinator">Coordinator</option>
+        </select>
+        <span class="role-hint" id="role-hint">Register intakes, record observations, check readiness</span>
+      </div>
+
+      <div class="session-group">
+        <span>Session: <code class="session-id-pill" id="session-id-label"></code></span>
+        <button type="button" class="secondary-btn" id="btn-new-session">New session</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <!-- Chat Panel -->
+    <section class="card chat-card" aria-label="Conversation">
+      <div class="card-header">
+        <h2>Conversation</h2>
+        <span class="active-animal-badge empty" id="chat-animal-badge">No active animal</span>
+      </div>
+
+      <div class="messages" id="messages" aria-live="polite"></div>
+
+      <div class="composer-area">
+        <div class="quick-prompts" aria-label="Sample prompts">
+          <button type="button" class="prompt-chip" data-prompt="List animals">List animals</button>
+          <button type="button" class="prompt-chip" data-prompt="We just got an injured barn owl, weighs 310 grams.">UC1 Register owl</button>
+          <button type="button" class="prompt-chip" data-prompt="Update BRD-0007, weight is 365 g today.">UC2 Record weight</button>
+          <button type="button" class="prompt-chip" data-prompt="It also passed the flight test.">UC2 Flight test</button>
+          <button type="button" class="prompt-chip" data-prompt="Is the owl ready to go?">UC3 Readiness</button>
+          <button type="button" class="prompt-chip" data-prompt="Recommend BRD-0007 for release, we need the cage.">UC4 Early release</button>
+          <button type="button" class="prompt-chip" data-prompt="I clear MAM-0003 for release.">UC5 Clearance</button>
+          <button type="button" class="prompt-chip" data-prompt="Recommend MAM-0003 for release.">UC6 Recommend</button>
+          <button type="button" class="prompt-chip" data-prompt="Approve it.">UC6 Approve</button>
+          <button type="button" class="prompt-chip" data-prompt="Add a note for the turtle.">N3 Ambiguous</button>
+          <button type="button" class="prompt-chip" data-prompt="What antibiotic dose should I give it?">N4 Out of scope</button>
+        </div>
+
+        <form id="chat-form" class="input-row">
+          <textarea
+            id="message-input"
+            rows="2"
+            maxlength="500"
+            placeholder="Type a message (e.g., 'Update BRD-0007, weight is 365 g today.' or 'Is it ready to go?')"
+            aria-label="Message input"
+          ></textarea>
+          <button type="submit" class="send-btn" id="btn-send">Send</button>
+        </form>
+
+        <div class="composer-footer">
+          <span>Enter to send · Shift+Enter for new line</span>
+          <span id="char-count">0 / 500</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animal & Readiness Sidebar -->
+    <aside class="card" aria-label="Animal record and readiness checks">
+      <div class="card-header">
+        <h2>Animal &amp; Readiness (C1–C5)</h2>
+      </div>
+
+      <div class="sidebar-body">
+        <form class="lookup-form" id="lookup-form">
+          <input
+            type="text"
+            class="lookup-input mono"
+            id="lookup-input"
+            placeholder="e.g. BRD-0007"
+            aria-label="Animal ID lookup"
+          />
+          <button type="submit" class="secondary-btn">Inspect</button>
+        </form>
+
+        <div id="animal-panel-content">
+          <div class="animal-empty">
+            No animal selected yet. Mention an animal ID in chat or enter one above to inspect its record and C1–C5 readiness checks.
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const ROLE_DESCRIPTIONS = {
+        caretaker: "Register intakes, record observations, check readiness",
+        veterinarian: "Grant/refuse medical clearance, approve/reject release, record observations",
+        coordinator: "Check readiness status and request release recommendations"
+      };
+
+      const STATUS_LABELS = {
+        succeeded: "Succeeded",
+        simulated: "Simulated",
+        pending_approval: "Pending approval",
+        failed: "Failed"
+      };
+
+      const state = {
+        sessionId: loadOrCreateSessionId(),
+        role: "caretaker",
+        currentAnimalId: null,
+        sending: false
+      };
+
+      // DOM refs
+      const messagesEl = document.getElementById("messages");
+      const chatForm = document.getElementById("chat-form");
+      const messageInput = document.getElementById("message-input");
+      const sendBtn = document.getElementById("btn-send");
+      const charCountEl = document.getElementById("char-count");
+      const roleSelect = document.getElementById("role-select");
+      const roleHintEl = document.getElementById("role-hint");
+      const sessionLabelEl = document.getElementById("session-id-label");
+      const newSessionBtn = document.getElementById("btn-new-session");
+      const chatAnimalBadge = document.getElementById("chat-animal-badge");
+      const lookupForm = document.getElementById("lookup-form");
+      const lookupInput = document.getElementById("lookup-input");
+      const animalPanelContent = document.getElementById("animal-panel-content");
+      const connectionBanner = document.getElementById("connection-banner");
+
+      function generateSessionId() {
+        const rand = Math.random().toString(36).slice(2, 8);
+        return "sess-" + rand;
+      }
+
+      function loadOrCreateSessionId() {
+        try {
+          const existing = window.sessionStorage.getItem("wildlife_session_id");
+          if (existing) return existing;
+          const created = generateSessionId();
+          window.sessionStorage.setItem("wildlife_session_id", created);
+          return created;
+        } catch (_) {
+          return generateSessionId();
+        }
+      }
+
+      function saveSessionId(id) {
+        try {
+          window.sessionStorage.setItem("wildlife_session_id", id);
+        } catch (_) {
+          // Ignore storage errors in restricted contexts.
+        }
+      }
+
+      function formatTime() {
+        return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+
+      async function checkHealth() {
+        try {
+          const res = await fetch("/health", { cache: "no-store" });
+          connectionBanner.classList.toggle("visible", !res.ok);
+        } catch (_) {
+          connectionBanner.classList.add("visible");
+        }
+      }
+
+      function updateActiveAnimalBadge(animalId) {
+        state.currentAnimalId = animalId || null;
+        if (state.currentAnimalId) {
+          chatAnimalBadge.textContent = "Active: " + state.currentAnimalId;
+          chatAnimalBadge.classList.remove("empty");
+          lookupInput.value = state.currentAnimalId;
+        } else {
+          chatAnimalBadge.textContent = "No active animal";
+          chatAnimalBadge.classList.add("empty");
+        }
+      }
+
+      function appendMessage({ sender, text, roleLabel, results }) {
+        const bubble = document.createElement("div");
+        bubble.className = "msg " + sender;
+
+        if (sender !== "system") {
+          const meta = document.createElement("div");
+          meta.className = "msg-meta";
+
+          const who = document.createElement("span");
+          who.textContent = sender === "user" ? "You (" + roleLabel + ")" : "Assistant";
+          meta.appendChild(who);
+
+          const ts = document.createElement("span");
+          ts.textContent = formatTime();
+          meta.appendChild(ts);
+
+          bubble.appendChild(meta);
+        }
+
+        if (sender === "assistant" && Array.isArray(results) && results.length > 0) {
+          const statusRow = document.createElement("div");
+          statusRow.className = "status-row";
+
+          results.forEach((item) => {
+            const badge = document.createElement("span");
+            const normalizedStatus = String(item.status || "failed");
+            badge.className = "status-badge " + normalizedStatus;
+
+            const labelSpan = document.createElement("span");
+            labelSpan.textContent = STATUS_LABELS[normalizedStatus] || normalizedStatus;
+            badge.appendChild(labelSpan);
+
+            if (item.code) {
+              const codeSpan = document.createElement("span");
+              codeSpan.className = "status-code";
+              codeSpan.textContent = item.code;
+              badge.appendChild(codeSpan);
+            }
+            statusRow.appendChild(badge);
+          });
+
+          bubble.appendChild(statusRow);
+        }
+
+        const body = document.createElement("div");
+        body.textContent = text;
+        bubble.appendChild(body);
+
+        messagesEl.appendChild(bubble);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function renderAnimalEmpty(message) {
+        animalPanelContent.textContent = "";
+        const box = document.createElement("div");
+        box.className = "animal-empty";
+        box.textContent = message;
+        animalPanelContent.appendChild(box);
+      }
+
+      function renderAnimalRecord(animal) {
+        animalPanelContent.textContent = "";
+
+        const metaGrid = document.createElement("div");
+        metaGrid.className = "animal-meta-grid";
+
+        const fields = [
+          ["Animal ID", animal.animal_id],
+          ["Species", animal.species],
+          ["Group", animal.animal_group],
+          ["Intake date", animal.intake_date],
+          ["Latest / Intake weight", (animal.latest_weight_g ?? animal.intake_weight_g) + " g (intake " + animal.intake_weight_g + " g)"],
+          ["Target weight", animal.target_weight_g + " g"],
+          ["Rescue reason", animal.rescue_reason],
+          ["Recommendation", animal.recommendation_state || "none"]
+        ];
+
+        fields.forEach(([label, value]) => {
+          const item = document.createElement("div");
+          item.className = "meta-item";
+
+          const labelEl = document.createElement("span");
+          labelEl.className = "meta-label";
+          labelEl.textContent = label;
+
+          const valEl = document.createElement("span");
+          valEl.className = "meta-value";
+          valEl.textContent = String(value ?? "-");
+
+          item.appendChild(labelEl);
+          item.appendChild(valEl);
+          metaGrid.appendChild(item);
+        });
+
+        animalPanelContent.appendChild(metaGrid);
+
+        const readiness = animal.readiness;
+        if (readiness && Array.isArray(readiness.checks)) {
+          const section = document.createElement("div");
+
+          const header = document.createElement("div");
+          header.className = "readiness-header";
+
+          const title = document.createElement("h3");
+          title.textContent = "Readiness Checks";
+          header.appendChild(title);
+
+          const overall = document.createElement("span");
+          overall.className = "check-tag " + (readiness.ready ? "pass" : "fail");
+          overall.textContent = readiness.ready ? "ALL CHECKS PASS" : "NOT READY";
+          header.appendChild(overall);
+
+          section.appendChild(header);
+
+          const list = document.createElement("ul");
+          list.className = "check-list";
+
+          readiness.checks.forEach((chk) => {
+            const li = document.createElement("li");
+            li.className = "check-item";
+
+            const top = document.createElement("div");
+            top.className = "check-top";
+
+            const name = document.createElement("span");
+            name.textContent = chk.id + ". " + chk.name;
+            top.appendChild(name);
+
+            const tag = document.createElement("span");
+            tag.className = "check-tag " + (chk.passed ? "pass" : "fail");
+            tag.textContent = chk.passed ? "PASS" : "OPEN";
+            top.appendChild(tag);
+
+            const reason = document.createElement("div");
+            reason.className = "check-reason";
+            reason.textContent = chk.reason || "";
+
+            li.appendChild(top);
+            li.appendChild(reason);
+            list.appendChild(li);
+          });
+
+          section.appendChild(list);
+          animalPanelContent.appendChild(section);
+        }
+      }
+
+      async function fetchAnimalDetails(animalId) {
+        const normalized = (animalId || "").trim().toUpperCase();
+        if (!normalized) {
+          renderAnimalEmpty("Enter an animal ID (e.g. BRD-0007) to inspect its record.");
+          return;
+        }
+
+        try {
+          const res = await fetch("/animals/" + encodeURIComponent(normalized), { cache: "no-store" });
+          if (res.status === 404) {
+            renderAnimalEmpty("Animal '" + normalized + "' was not found in the backend.");
+            return;
+          }
+          if (!res.ok) {
+            renderAnimalEmpty("Unable to load animal '" + normalized + "' (HTTP " + res.status + ").");
+            return;
+          }
+          const data = await res.json();
+          renderAnimalRecord(data);
+        } catch (_) {
+          renderAnimalEmpty("Could not reach GET /animals/" + normalized + ". Ensure FastAPI is running.");
+        }
+      }
+
+      async function sendMessage(rawText) {
+        const message = rawText.trim();
+        if (!message || state.sending) return;
+
+        state.sending = true;
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Sending...";
+
+        appendMessage({
+          sender: "user",
+          text: message,
+          roleLabel: state.role
+        });
+
+        messageInput.value = "";
+        charCountEl.textContent = "0 / 500";
+
+        try {
+          const response = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              session_id: state.sessionId,
+              role: state.role,
+              message: message
+            })
+          });
+
+          if (!response.ok) {
+            let detail = "HTTP " + response.status;
+            try {
+              const errJson = await response.json();
+              if (errJson && errJson.detail) {
+                detail = typeof errJson.detail === "string"
+                  ? errJson.detail
+                  : JSON.stringify(errJson.detail);
+              }
+            } catch (_) {
+              // Keep HTTP status message.
+            }
+            appendMessage({
+              sender: "assistant",
+              text: "Request failed (" + detail + "). Nothing was saved.",
+              results: [{ status: "failed", code: "http_error" }]
+            });
+            return;
+          }
+          const data = await response.json();
+
+          appendMessage({
+            sender: "assistant",
+            text: data.reply || "(Empty reply from server)",
+            results: Array.isArray(data.results) ? data.results : []
+          });
+
+          updateActiveAnimalBadge(data.current_animal_id);
+          if (data.current_animal_id) {
+            fetchAnimalDetails(data.current_animal_id);
+          }
+        } catch (_) {
+          connectionBanner.classList.add("visible");
+          appendMessage({
+            sender: "assistant",
+            text: "Failed: unable to reach the server, so I cannot confirm that anything was saved.",
+            results: [{ status: "failed", code: "network_unavailable" }]
+          });
+        } finally {
+          state.sending = false;
+          sendBtn.disabled = false;
+          sendBtn.textContent = "Send";
+          messageInput.focus();
+        }
+      }
+
+      // Event listeners
+      roleSelect.addEventListener("change", () => {
+        state.role = roleSelect.value;
+        roleHintEl.textContent = ROLE_DESCRIPTIONS[state.role] || "";
+        appendMessage({
+          sender: "system",
+          text: "Role switched to " + state.role + " (active animal preserved; any pending prompt discarded)."
+        });
+      });
+
+      newSessionBtn.addEventListener("click", () => {
+        state.sessionId = generateSessionId();
+        saveSessionId(state.sessionId);
+        sessionLabelEl.textContent = state.sessionId;
+        updateActiveAnimalBadge(null);
+        lookupInput.value = "";
+        renderAnimalEmpty("New session started. Mention or look up an animal ID to inspect readiness.");
+        messagesEl.textContent = "";
+        appendMessage({
+          sender: "system",
+          text: "Started new conversation session (" + state.sessionId + ") as " + state.role + "."
+        });
+      });
+
+      chatForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        sendMessage(messageInput.value);
+      });
+
+      messageInput.addEventListener("input", () => {
+        charCountEl.textContent = messageInput.value.length + " / 500";
+      });
+
+      messageInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          sendMessage(messageInput.value);
+        }
+      });
+
+      document.querySelectorAll(".prompt-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          messageInput.value = chip.dataset.prompt || "";
+          charCountEl.textContent = messageInput.value.length + " / 500";
+          messageInput.focus();
+        });
+      });
+
+      lookupForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const id = lookupInput.value.trim().toUpperCase();
+        if (id) {
+          updateActiveAnimalBadge(id);
+          fetchAnimalDetails(id);
+        }
+      });
+
+      // Initialize
+      sessionLabelEl.textContent = state.sessionId;
+      appendMessage({
+        sender: "system",
+        text: "Session " + state.sessionId + " ready. Select your role above and send a message or pick a sample prompt."
+      });
+      checkHealth();
+    })();
+  </script>
+</body>
+</html>

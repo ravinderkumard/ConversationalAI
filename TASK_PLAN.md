@@ -53,7 +53,7 @@ Each member needs a real technical module, their own commits, one challenge with
 |---|---|---|---|---|
 | 1 | Confirm the group number, assigned topic, four members with registration numbers, coordinator and deadline | 5 Dec (1 h) | 🟡 | Group 61 and its topic are confirmed. Still needed: members, registration numbers, coordinator and deadline. |
 | 2 | Assign one module to each member and agree on the contribution split | 6 Dec (1 h) | ⬜ | See the table above |
-| 3 | Create the GitHub repo and Python environment | 6 Dec (1.5 h) | ⬜ | Layout: `report/`, `src/`, `tests/`, `evidence/`, `docs/`, `README.md`, `requirements.txt`, `.env.example`, `CONTRIBUTIONS.md`, `STREAM_LINK.txt`. Add `.gitignore` before the first commit. The same repo is used in Phase II. |
+| 3 | Create the GitHub repo and Python environment | 6 Dec (1.5 h) | ⬜ | Layout: `report/`, `src/`, `tests/`, `evidence/`, `docs/`, `docs/app.md`, `requirements.txt`, `.env.example`, `CONTRIBUTIONS.md`, `STREAM_LINK.txt`. Add `.gitignore` before the first commit. The same repo is used in Phase II. |
 | 4 | Get BITS Prayogshala access and check that the environment runs there | 6 Dec (1 h) | ⬜ | Required for development and testing |
 
 ### D1: Problem definition and use cases (1 mark)
@@ -99,7 +99,7 @@ Each member needs a real technical module, their own commits, one challenge with
 
 | # | Task | Completion time | Status | Notes |
 |---|---|---|---|---|
-| 24 | Finish `README.md`, `requirements.txt`, `.env.example` and the AI-assistance disclosure | 16 Dec (2 h) | ⬜ | README covers purpose, architecture, prerequisites, setup, run commands, expected input and output, tests, limitations and ownership. List meaningful AI tools, prompts and generated parts. |
+| 24 | Finish `docs/app.md`, `requirements.txt`, `.env.example` and the AI-assistance disclosure | 16 Dec (2 h) | ⬜ | README covers purpose, architecture, prerequisites, setup, run commands, expected input and output, tests, limitations and ownership. List meaningful AI tools, prompts and generated parts. |
 | 25 | Fill in the contribution matrix and `CONTRIBUTIONS.md` | 16 Dec (1 h) | ⬜ | Files, functions, commit IDs, challenge and resolution for each member |
 | 26 | Write the technical report and export it as `Group_[ID]_A1_PhaseI_Report.pdf` | 17 Dec (5 h) | ⬜ | See the report outline below. Cite sources. |
 | 27 | Record the 12–20 minute screen-and-voice demo | 18 Dec (3 h) | ⬜ | All four identify themselves, explain and run their own code, and describe one challenge. Show startup, repo structure and scenarios. |

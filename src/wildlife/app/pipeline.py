@@ -88,6 +88,8 @@ def build_app_context(
     today: Optional[date] = None,
 ) -> AppContext:
     db_path = db_path or os.environ.get("WILDLIFE_DB_PATH", DEFAULT_DB_PATH)
+    today = today or date.today()
+
     if read_only is None:
         read_only = os.environ.get("WILDLIFE_DB_READONLY", "0") == "1"
     if seed_data is None:

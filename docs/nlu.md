@@ -341,7 +341,7 @@ These points are worth knowing before an examiner finds them. All of them were r
 
 **Is the model fine-tuned?** No. It is used as-is. Supporting a new phrasing means adding a sentence to `intent_examples.json`, with no retraining.
 
-**How was 0.40 chosen?** `tune.py` sweeps thresholds over the dev set and picks the best one. The weakness is that only 8 dev cases reached the encoder, so the choice is not well supported. The evaluation set was kept separate so the reported accuracy is not tuned on itself.
+**How was 0.40 chosen?** `tune.py` tries thresholds from 0.30 to 0.80 on the dev set and prints the accuracy and the number of wrong encoder guesses for each. It does not choose. 0.30, 0.35 and 0.40 tied for the best accuracy (94.1%), and we picked 0.40 as the most cautious of the three. The weakness is that only 8 dev cases reached the encoder, so the choice is not well supported. The evaluation set was kept separate so the reported accuracy is not tuned on itself.
 
 **What happens if the model cannot be loaded?** The parser carries on with rules only, adds `encoder_unavailable` to the errors, and reports the problem in `/health`. It never crashes.
 

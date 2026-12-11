@@ -56,7 +56,7 @@ class DialogueOutcome:
 
 
 # ---------------------------------------------------------------------------
-# Additions for integration (docs/integration.md). The types above are unchanged.
+# Additions for integration (docs/architecture.md, section 10). The types above are unchanged.
 # ---------------------------------------------------------------------------
 
 # Intents that change data, and who may use them (docs/architecture.md, section 7).

@@ -1,6 +1,6 @@
 # UC1: Register an intake with missing details
 
-Run at 2026-12-10T23:43:39, Python 3.14.1, Windows AMD64.
+Run at 2026-12-11T09:55:23, Python 3.12.14, Windows AMD64.
 Encoder: not used.
 All data is synthetic.
 
@@ -24,7 +24,7 @@ I still need: reason for rescue, target weight. Why was it rescued?
 Action statuses: no action
 
 ```text
-NLU      intent=unknown source=none entities={'date': '2026-11-20'}
+NLU      intent=unknown source=none entities={'date': '2026-11-21'}
 Dialogue kind=ask code=ask_slot
 ```
 
@@ -43,12 +43,12 @@ Dialogue kind=ask code=ask_slot
 **Turn 4, caretaker:** 420 g
 
 ```text
-Succeeded: barn owl registered as BRD-0007. Intake 2026-11-20, weight 310 g, target 420 g.
+Succeeded: barn owl registered as BRD-0007. Intake 2026-11-21, weight 310 g, target 420 g.
 ```
 Action statuses: succeeded:intake_registered
 
 ```text
 NLU      intent=unknown source=none entities={'weight_g': 420.0}
 Dialogue kind=result code=action_result
-Domain   succeeded intake_registered {'animal_id': 'BRD-0007', 'species': 'barn owl', 'intake_date': '2026-11-20', 'intake_weight_g': 310.0, 'target_weight_g': 420.0}
+Domain   succeeded intake_registered {'animal_id': 'BRD-0007', 'species': 'barn owl', 'intake_date': '2026-11-21', 'intake_weight_g': 310.0, 'target_weight_g': 420.0}
 ```

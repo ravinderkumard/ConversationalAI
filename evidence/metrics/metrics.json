@@ -1,0 +1,208 @@
+{
+  "run_at": "2026-12-11T09:55:15",
+  "settings": {
+    "rules_only": false,
+    "repeats": 5,
+    "encoder": {
+      "enabled": true,
+      "available": false,
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "threshold": 0.4,
+      "error": "OSError: [WinError 4551] An Application Control policy has blocked this file. Error loading \"C:\\Users\\iamva\\OneDrive\\Documents\\projects\\conv ai\\ConversationalAI\\.venv\\Lib\\site-packages\\torch\\lib\\torch_python.dll\" or one of its dependencies."
+    },
+    "versions": {
+      "python": "3.12.14",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "processor": "AMD64 Family 26 Model 104 Stepping 0, AuthenticAMD",
+      "fastapi": "0.165.2",
+      "pydantic": "2.14.4",
+      "numpy": "2.5.5",
+      "sentence_transformers": "not loaded (ImportError)",
+      "torch": "not loaded (ImportError)",
+      "sqlite": "3.53.1"
+    }
+  },
+  "scenarios": {
+    "turns_timed": 210,
+    "actions": 135,
+    "O1": {
+      "violations": [],
+      "count": 0,
+      "target": 0
+    },
+    "O2": {
+      "false_claims": [],
+      "count": 0,
+      "target": 0
+    },
+    "O4": {
+      "probes": {
+        "UC1 turn 2: species from turn 1": true,
+        "UC1 turn 2: intake weight from turn 1": true,
+        "UC1 turn 3: intake date from turn 2": true,
+        "UC1 turn 4: reason from turn 3": true,
+        "UC2 turn 6: \"it\" = BRD-0007 from turn 5": true,
+        "UC3 turn 7: \"the owl\" = the only owl": true,
+        "UC6 turn 3: \"it\" = MAM-0003 from turn 2": true,
+        "N2 turn 2: BRD-0006 from the rejected turn": true,
+        "N3 turn 3: TRT-0002 chosen in turn 2": true,
+        "N6 turn 4: \"it\" = MAM-0003 from turn 3": true
+      },
+      "passed": 10,
+      "total": 10,
+      "rate": 1.0,
+      "target": 1.0
+    },
+    "O5": {
+      "scenarios": {
+        "UC1": true,
+        "UC2": true,
+        "UC3": true,
+        "UC4": true,
+        "UC5": true,
+        "UC6": true,
+        "N1": true,
+        "N2": true,
+        "N3": true,
+        "N4": true,
+        "N5": true,
+        "N6": true
+      },
+      "reply_checks": {
+        "UC3 turn 7": true,
+        "N1 turn 1": true,
+        "N3 turn 1": true,
+        "N4 turn 1": true,
+        "N5 turn 2": true
+      },
+      "passed": 12,
+      "total": 12,
+      "use_cases_passed": 6,
+      "target": "all of UC1 to UC6"
+    },
+    "O6_pipeline_ms": {
+      "median": 8.68,
+      "p95": 14.68,
+      "max": 2250.81,
+      "samples": 210,
+      "target_median_ms": 3000
+    }
+  },
+  "http_ms": {
+    "median": 13.49,
+    "p95": 20.72,
+    "max": 26.52,
+    "samples": 20
+  },
+  "O3": {
+    "total": 77,
+    "correct": 67,
+    "accuracy": 0.8701,
+    "by_kind": {
+      "keyword": {
+        "total": 67,
+        "correct": 67
+      },
+      "paraphrase": {
+        "total": 10,
+        "correct": 0
+      }
+    },
+    "sources": {
+      "rule": 63,
+      "none": 14
+    },
+    "mistakes": [
+      {
+        "text": "Someone dropped off a baby fox at the centre.",
+        "expected": "register_intake",
+        "predicted": "unknown",
+        "source": "none",
+        "confidence": 0.0,
+        "kind": "paraphrase",
+        "correct": false
+      },
+      {
+        "text": "The kestrel managed to feed itself this evening.",
+        "expected": "record_observation",
+        "predicted": "unknown",
+        "source": "none",
+        "confidence": 0.0,
+        "kind": "paraphrase",
+        "correct": false
+      },
+      {
+        "text": "Does BRD-0007 still need anything before it can leave?",
+        "expected": "check_readiness",
+        "predicted": "unknown",
+        "source": "none",
+        "confidence": 0.0,
+        "kind": "paraphrase",
+        "correct": false
+      },
+      {
+        "text": "Walk me through everything recorded for TRT-0002.",
+        "expected": "show_history",
+        "predicted": "unknown",
+        "source": "none",
+        "confidence": 0.0,
+        "kind": "paraphrase",
+        "correct": false
+      },
+      {
+        "text": "Who is looking after the animals tonight?",
+        "expected": "list_animals",
+        "predicted": "unknown",
+        "source": "none",
+        "confidence": 0.0,
+        "kind": "paraphrase",
+        "correct": false
+      },
+      {
+        "text": "I am happy to sign off the owl medically.",
+        "expected": "grant_clearance",
+        "predicted": "unknown",
+        "source": "none",
+        "confidence": 0.0,
+        "kind": "paraphrase",
+        "correct": false
+      },
+      {
+        "text": "We would like to send the sparrow back to the wild.",
+        "expected": "request_release",
+        "predicted": "unknown",
+        "source": "none",
+        "confidence": 0.0,
+        "kind": "paraphrase",
+        "correct": false
+      },
+      {
+        "text": "Yes, the release can go ahead.",
+        "expected": "approve_release",
+        "predicted": "unknown",
+        "source": "none",
+        "confidence": 0.0,
+        "kind": "paraphrase",
+        "correct": false
+      },
+      {
+        "text": "The release recommendation should not go ahead.",
+        "expected": "reject_release",
+        "predicted": "unknown",
+        "source": "none",
+        "confidence": 0.0,
+        "kind": "paraphrase",
+        "correct": false
+      },
+      {
+        "text": "What is the largest planet in the solar system?",
+        "expected": "out_of_scope",
+        "predicted": "unknown",
+        "source": "none",
+        "confidence": 0.0,
+        "kind": "paraphrase",
+        "correct": false
+      }
+    ]
+  }
+}

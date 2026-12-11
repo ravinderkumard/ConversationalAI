@@ -44,6 +44,8 @@ _DENY = _r(
 _HELP = _r(
     r"^help\b|\bcan\s+you\s+help\b|\bhelp\s+me\b|\bwhat\s+can\s+you\s+do\b|\bwhat\s+do\s+you\s+do\b"
     r"|\bhow\s+(?:do\s+i\s+use|does\s+this\s+work)\b|\bshow\s+(?:me\s+)?(?:the\s+)?commands\b"
+    # A message that is only a greeting is answered with the list of capabilities.
+    r"|^(?:hi|hello|hey|hiya|good\s+(?:morning|afternoon|evening))(?:\s+there)?\s*[.!]?$"
 )
 _OUT_OF_SCOPE_MEDICAL = _r(
     r"\b(?:dose|doses|dosage|dosing|antibiotics?|medication|medications|medicine|medicines"

@@ -1,6 +1,6 @@
 # UC2: Record observations across turns
 
-Run at 2026-12-10T23:43:39, Python 3.14.1, Windows AMD64.
+Run at 2026-12-11T09:55:23, Python 3.12.14, Windows AMD64.
 Encoder: not used.
 All data is synthetic.
 
@@ -24,7 +24,7 @@ I still need: reason for rescue, target weight. Why was it rescued?
 Action statuses: no action
 
 ```text
-NLU      intent=unknown source=none entities={'date': '2026-11-20'}
+NLU      intent=unknown source=none entities={'date': '2026-11-21'}
 Dialogue kind=ask code=ask_slot
 ```
 
@@ -43,38 +43,38 @@ Dialogue kind=ask code=ask_slot
 **Turn 4, caretaker:** 420 g
 
 ```text
-Succeeded: barn owl registered as BRD-0007. Intake 2026-11-20, weight 310 g, target 420 g.
+Succeeded: barn owl registered as BRD-0007. Intake 2026-11-21, weight 310 g, target 420 g.
 ```
 Action statuses: succeeded:intake_registered
 
 ```text
 NLU      intent=unknown source=none entities={'weight_g': 420.0}
 Dialogue kind=result code=action_result
-Domain   succeeded intake_registered {'animal_id': 'BRD-0007', 'species': 'barn owl', 'intake_date': '2026-11-20', 'intake_weight_g': 310.0, 'target_weight_g': 420.0}
+Domain   succeeded intake_registered {'animal_id': 'BRD-0007', 'species': 'barn owl', 'intake_date': '2026-11-21', 'intake_weight_g': 310.0, 'target_weight_g': 420.0}
 ```
 
 **Turn 5, caretaker:** Update BRD-0007, weight is 365 g today.
 
 ```text
-Succeeded: weight 365.0 g recorded for BRD-0007 (2026-12-10).
+Succeeded: weight 365 g recorded for BRD-0007 (2026-12-11).
 ```
 Action statuses: succeeded:weight_recorded
 
 ```text
-NLU      intent=record_observation source=rule entities={'animal_id': 'BRD-0007', 'date': '2026-12-10', 'weight_g': 365.0}
+NLU      intent=record_observation source=rule entities={'animal_id': 'BRD-0007', 'date': '2026-12-11', 'weight_g': 365.0}
 Dialogue kind=result code=action_result
-Domain   succeeded weight_recorded {'value': 365.0, 'animal_id': 'BRD-0007', 'observed_on': '2026-12-10'}
+Domain   succeeded weight_recorded {'animal_id': 'BRD-0007', 'kind': 'weight', 'value': '365', 'observed_on': '2026-12-11'}
 ```
 
 **Turn 6, caretaker:** It also passed the flight test.
 
 ```text
-Succeeded: flight test 'pass' recorded for BRD-0007 (2026-12-10).
+Succeeded: flight test 'pass' recorded for BRD-0007 (2026-12-11).
 ```
 Action statuses: succeeded:test_recorded
 
 ```text
 NLU      intent=record_observation source=rule entities={'test_kind': 'flight', 'test_result': 'pass', 'refers_to_current': True}
 Dialogue kind=result code=action_result
-Domain   succeeded test_recorded {'kind': 'flight', 'value': 'pass', 'animal_id': 'BRD-0007', 'observed_on': '2026-12-10'}
+Domain   succeeded test_recorded {'animal_id': 'BRD-0007', 'kind': 'flight', 'value': 'pass', 'observed_on': '2026-12-11'}
 ```

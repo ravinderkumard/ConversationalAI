@@ -128,8 +128,11 @@ _REFERS = re.compile(r"\b(?:it|him|her|them|this\s+one|that\s+one|same\s+(?:one|
 
 # "note: x", "note that x", "note for BRD-0007: x"
 _NOTE_RE = re.compile(r"\bnote(?:\s+(?:for|on|about)\s+[^:]{1,40}(?=:))?\s*(?:that\b|:)\s*(.+)$", re.IGNORECASE)
+# The reason ends at a sentence break, or at a comma that starts another field
+# ("..., target weight 450 g"), so those values are not swallowed into it.
 _REASON_RE = re.compile(
-    r"\b(?:because|reason(?:\s+for\s+(?:the\s+)?rescue)?\s*(?:is|was|:)|due\s+to|rescued\s+after)\s*:?\s*([^.;!?]+)",
+    r"\b(?:because|reason(?:\s+for\s+(?:the\s+)?rescue)?\s*(?:is|was|:)|due\s+to|rescued\s+after)\s*:?\s*"
+    r"((?:(?!,\s*(?:target|weigh\w*|admitted|intake|today|yesterday|\d))[^.;!?])+)",
     re.IGNORECASE,
 )
 

@@ -54,6 +54,15 @@ def test_yes_and_no_only_when_the_whole_message_is_a_reply():
     assert RULES_ONLY.parse("No, I meant BRD-0007", TODAY).intent == "unknown"
 
 
+@pytest.mark.parametrize("text", ["hello", "Hi!", "good morning", "hey there"])
+def test_a_bare_greeting_gets_the_help_reply(text):
+    assert RULES_ONLY.parse(text, TODAY).intent == "help"
+
+
+def test_greeting_inside_a_sentence_is_not_help():
+    assert RULES_ONLY.parse("Hi, BRD-0007 weighs 340 g", TODAY).intent == "record_observation"
+
+
 def test_inferred_observation_has_lower_confidence():
     r = RULES_ONLY.parse("BRD-0007 weighs 340 g.", TODAY)
     assert (r.intent, r.source, r.confidence) == ("record_observation", "rule", 0.8)

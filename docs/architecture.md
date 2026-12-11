@@ -2,7 +2,6 @@
 
 **Course:** AIMLCZG521, Conversational AI. Assignment 1, Phase I
 **Group:** 61, Wildlife Rehabilitation and Release-Readiness Coordinator
-**Status:** Draft design for group review. Nothing described here is implemented yet.
 **Requirements:** see [problem_definition.md](problem_definition.md)
 
 ## 1. Design principles
@@ -15,32 +14,8 @@
 
 ## 2. High-level architecture
 
-```mermaid
-flowchart LR
-    U["Caretaker, veterinarian,<br/>coordinator"] -->|"message + selected role"| UI["1. Web chat page"]
-    UI -->|"POST /chat"| API["2. FastAPI service"]
-    API --> NLU["3. Language understanding<br/>rules + local encoder"]
-    NLU --> DM["4. Dialogue manager<br/>state, context, clarification"]
-    DM --> DOM["5. Domain services<br/>records, readiness rules, actions"]
-    DOM <--> DB[("6. SQLite")]
-    DM <--> DB
-    DOM -->|"action results"| RG["7. Response generator<br/>templates"]
-    DM -->|"questions"| RG
-    RG --> API
-    API -->|"reply + status"| UI
-```
+![1796998282797](image/architecture/1796998282797.png)
 
-*Figure 1. High-level architecture.*
-
-| No. | Annotation                                                                        |
-| --- | --------------------------------------------------------------------------------- |
-| 1   | Shows the conversation, the role selector and a status label on each action reply |
-| 2   | Validates requests, runs the pipeline and handles unexpected errors               |
-| 3   | Turns text into an intent and entities. It has no database access for writing.    |
-| 4   | Decides whether to ask, clarify, decline or act                                   |
-| 5   | The only component that changes domain records                                    |
-| 6   | Holds animal records, history and conversation state                              |
-| 7   | Produces replies from structured results only                                     |
 
 ## 3. Component diagram
 

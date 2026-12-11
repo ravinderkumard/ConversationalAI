@@ -16,6 +16,8 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
+from wildlife.nlu.preprocess_patterns import CONTRACTIONS
+
 MAX_LENGTH = 500
 
 # Error codes, shared with the dialogue layer through ParseResult.errors.
@@ -34,17 +36,6 @@ _CHAR_MAP = str.maketrans(
         "−": "-",  # real minus sign
     }
 )
-
-# Irregular forms first, then the generic "n't" rule.
-_CONTRACTIONS = [
-    (re.compile(r"\bcan't\b"), "cannot"),
-    (re.compile(r"\bwon't\b"), "will not"),
-    (re.compile(r"\bshan't\b"), "shall not"),
-    (re.compile(r"\blet's\b"), "let us"),
-    (re.compile(r"\bi'm\b"), "i am"),
-    (re.compile(r"\b(what|who|where|how|that|there|here)'s\b"), r"\1 is"),
-    (re.compile(r"\b(\w+)n't\b"), r"\1 not"),
-]
 
 
 @dataclass
@@ -75,7 +66,7 @@ def clean(raw: object) -> Cleaned:
         errors.append(ERR_TOO_LONG)
 
     lowered = text.lower()
-    for pattern, replacement in _CONTRACTIONS:
+    for pattern, replacement in CONTRACTIONS:
         lowered = pattern.sub(replacement, lowered)
 
     return Cleaned(original=raw, text=text, lowered=lowered, errors=errors)

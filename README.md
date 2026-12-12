@@ -20,7 +20,7 @@ All data is synthetic. Nothing in this project is veterinary guidance.
 Negative scenarios N1–N6 (unknown animal, invalid value, ambiguous reference, out-of-scope request, unwritable database, setback after clearance) are described in [docs/problem_definition.md](docs/problem_definition.md).
 
 ## Architecture
-![High Level Architecture](ConversationalAI/docs/high_level_architecture.jpg)
+![High Level Architecture](docs/high_level_architecture.jpg)
 
 ```text
 Browser chat page ──POST /chat──► FastAPI (app/api.py)
